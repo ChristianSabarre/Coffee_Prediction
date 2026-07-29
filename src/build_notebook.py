@@ -58,8 +58,8 @@ jupyter lab Coffee_Taste_Prediction.ipynb   # Kernel > Restart & Run All
 ```
 
 Runs top to bottom. Sections 6 and 8 do nested cross-validation repeated five times over
-three model families, so allow roughly 30–45 minutes on a laptop; everything before Section 6
-completes in seconds. `data/cotter_dataset.csv` must be present — see `README.md` for the
+three model families; on the laptop this was developed on that took about an hour, so allow
+that much. Everything before Section 6 completes in seconds. `data/cotter_dataset.csv` must be present — see `README.md` for the
 source.
 """)
 
