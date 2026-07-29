@@ -1,0 +1,284 @@
+{
+  "validation_demo": {
+    "Sour": {
+      "naive_kfold_pooled_auc": 0.6319424659702437,
+      "sorted_groupkfold_perfold_auc": 0.5052228309927642,
+      "sorted_groupkfold_pooled_auc": 0.6260514491224367,
+      "shuffled_groupkfold_perfold_auc": 0.6099606727962211,
+      "shuffled_groupkfold_pooled_auc": 0.6313709067567093
+    },
+    "Bitter": {
+      "naive_kfold_pooled_auc": 0.6027681956421163,
+      "sorted_groupkfold_perfold_auc": 0.5043750690675677,
+      "sorted_groupkfold_pooled_auc": 0.6038551774817553,
+      "shuffled_groupkfold_perfold_auc": 0.5848422508540057,
+      "shuffled_groupkfold_pooled_auc": 0.597572148419606
+    },
+    "Sweet": {
+      "naive_kfold_pooled_auc": 0.571908056172036,
+      "sorted_groupkfold_perfold_auc": 0.532703598499403,
+      "sorted_groupkfold_pooled_auc": 0.576148867746957,
+      "shuffled_groupkfold_perfold_auc": 0.558706313606243,
+      "shuffled_groupkfold_pooled_auc": 0.5794361259416858
+    },
+    "Fruit": {
+      "naive_kfold_pooled_auc": 0.4882058947518422,
+      "sorted_groupkfold_perfold_auc": 0.4922159528586911,
+      "sorted_groupkfold_pooled_auc": 0.49543925638726766,
+      "shuffled_groupkfold_perfold_auc": 0.49824991069260693,
+      "shuffled_groupkfold_pooled_auc": 0.48420995600311123
+    },
+    "Citrus": {
+      "naive_kfold_pooled_auc": 0.5792829513622023,
+      "sorted_groupkfold_perfold_auc": 0.49447481929142856,
+      "sorted_groupkfold_pooled_auc": 0.5818676584785503,
+      "shuffled_groupkfold_perfold_auc": 0.5641590543851489,
+      "shuffled_groupkfold_pooled_auc": 0.5811917552426509
+    }
+  },
+  "ceiling": {
+    "Sour": {
+      "corrected_oracle_auc": 0.6354473541493647,
+      "in_sample_batch_oracle_auc": 0.6933028648306425,
+      "condition_sd_observed": 0.11526669922657154,
+      "condition_sd_binomial": 0.04249476784953246,
+      "condition_sd_true": 0.10714759286145094,
+      "batch_sd_observed": 0.1536185933136657,
+      "batch_sd_binomial": 0.10737754454125943,
+      "batch_sd_true": 0.10985779508054613,
+      "permutation_p": 0.0,
+      "condition_rate_min": 0.1271186440677966,
+      "condition_rate_max": 0.5508474576271186
+    },
+    "Bitter": {
+      "corrected_oracle_auc": 0.6098462499624318,
+      "in_sample_batch_oracle_auc": 0.692604732755467,
+      "condition_sd_observed": 0.09389067105755167,
+      "condition_sd_binomial": 0.04208431580725419,
+      "condition_sd_true": 0.08393073617378002,
+      "batch_sd_observed": 0.1451743098304,
+      "batch_sd_binomial": 0.10415722956548874,
+      "batch_sd_true": 0.10112789804982132,
+      "permutation_p": 0.0,
+      "condition_rate_min": 0.1440677966101695,
+      "condition_rate_max": 0.4576271186440678
+    },
+    "Sweet": {
+      "corrected_oracle_auc": 0.5717605721275834,
+      "in_sample_batch_oracle_auc": 0.6641701600555119,
+      "condition_sd_observed": 0.05330508647308246,
+      "condition_sd_binomial": 0.03602880226687481,
+      "condition_sd_true": 0.03928559088415541,
+      "batch_sd_observed": 0.09111552967105749,
+      "batch_sd_binomial": 0.09183725026924583,
+      "batch_sd_true": 0.0,
+      "permutation_p": 0.0,
+      "condition_rate_min": 0.11016949152542373,
+      "condition_rate_max": 0.3050847457627119
+    },
+    "Fruit": {
+      "corrected_oracle_auc": 0.5276576695507083,
+      "in_sample_batch_oracle_auc": 0.69157423955445,
+      "condition_sd_observed": 0.035974494439969036,
+      "condition_sd_binomial": 0.03352401732019894,
+      "condition_sd_true": 0.01305007712338761,
+      "batch_sd_observed": 0.09115666565354877,
+      "batch_sd_binomial": 0.08394005520259518,
+      "batch_sd_true": 0.03554721966143276,
+      "permutation_p": 0.271,
+      "condition_rate_min": 0.1016949152542373,
+      "condition_rate_max": 0.2457627118644068
+    },
+    "Citrus": {
+      "corrected_oracle_auc": 0.5887578757071331,
+      "in_sample_batch_oracle_auc": 0.6846345107224492,
+      "condition_sd_observed": 0.05848488034169471,
+      "condition_sd_binomial": 0.035205389561437296,
+      "condition_sd_true": 0.04670183909023059,
+      "batch_sd_observed": 0.10252993343646065,
+      "batch_sd_binomial": 0.08960186385373134,
+      "batch_sd_true": 0.04983867217756154,
+      "permutation_p": 0.0,
+      "condition_rate_min": 0.07627118644067797,
+      "condition_rate_max": 0.3220338983050847
+    }
+  },
+  "rate_regression": {
+    "Sour|Ridge": {
+      "r2": 0.40817206934258077,
+      "mae": 0.09145198982163008,
+      "pearson": 0.640801168172825
+    },
+    "Sour|RandomForest": {
+      "r2": 0.39221697854772974,
+      "mae": 0.09419568234201478,
+      "pearson": 0.6287550082798966
+    },
+    "Bitter|Ridge": {
+      "r2": 0.27523499054868217,
+      "mae": 0.09664517724274434,
+      "pearson": 0.5249454814496374
+    },
+    "Bitter|RandomForest": {
+      "r2": 0.1573710287092942,
+      "mae": 0.10408381445737128,
+      "pearson": 0.4345512865142334
+    },
+    "Sweet|Ridge": {
+      "r2": 0.19081802560168604,
+      "mae": 0.06370787753415011,
+      "pearson": 0.44385109050721905
+    },
+    "Sweet|RandomForest": {
+      "r2": 0.15414605915776247,
+      "mae": 0.06727318680406559,
+      "pearson": 0.4183516400864869
+    },
+    "Fruit|Ridge": {
+      "r2": -0.014269131262585555,
+      "mae": 0.07300466417288227,
+      "pearson": -0.13423437951304323
+    },
+    "Fruit|RandomForest": {
+      "r2": -0.1001485073398718,
+      "mae": 0.07686799024099655,
+      "pearson": -0.024963870444964776
+    },
+    "Citrus|Ridge": {
+      "r2": 0.14782353277215776,
+      "mae": 0.07174593936745291,
+      "pearson": 0.407616883825723
+    },
+    "Citrus|RandomForest": {
+      "r2": 0.031020638203131834,
+      "mae": 0.07899016587446736,
+      "pearson": 0.275751984718976
+    }
+  },
+  "importance_feature": {
+    "Sour": {
+      "Brew Temperature": 0.0005706579086208771,
+      "Pour Temp": -0.0009545698357426672,
+      "90Sec Temp": 0.0034329605008617445,
+      "pH": -0.0006705232258215751,
+      "TA": 0.0074817943735124804,
+      "TDS__1": 0.015374536157715168,
+      "Percent Extraction": 0.0039459239034856375,
+      "Dose": 0.0064074242610765424,
+      "Grind": 0.0005750215433857435,
+      "Brew Mass": 0.003872947516208832
+    },
+    "Bitter": {
+      "Brew Temperature": 0.0009404600368995172,
+      "Pour Temp": -9.179592083424776e-05,
+      "90Sec Temp": -0.0022787188899022997,
+      "pH": -0.00010356775147150241,
+      "TA": 0.008578745364151834,
+      "TDS__1": 0.018713979454216358,
+      "Percent Extraction": -0.002176909491406694,
+      "Dose": 0.002363336772397717,
+      "Grind": -0.0003891859312884605,
+      "Brew Mass": 0.007681277438108626
+    },
+    "Sweet": {
+      "Brew Temperature": -0.001199688881837339,
+      "Pour Temp": -0.0025005262119388453,
+      "90Sec Temp": -0.0029415353579377622,
+      "pH": 0.0029137220568716737,
+      "TA": -0.001920519589420892,
+      "TDS__1": 0.03058222191637147,
+      "Percent Extraction": 0.0011279201576660496,
+      "Dose": -0.0009508559466409477,
+      "Grind": -0.0002453814946288287,
+      "Brew Mass": 0.011203891143476061
+    },
+    "Fruit": {
+      "Brew Temperature": -0.0039410477810566,
+      "Pour Temp": -0.0009845182113077924,
+      "90Sec Temp": -0.0009459430039405293,
+      "pH": -0.004558894328300328,
+      "TA": 0.003102115878265358,
+      "TDS__1": 0.0003152009448544573,
+      "Percent Extraction": 0.0015806495824946469,
+      "Dose": -0.00043098223103612,
+      "Grind": -0.0005302498401822583,
+      "Brew Mass": 0.010246810819315872
+    },
+    "Citrus": {
+      "Brew Temperature": 0.0003783618851245766,
+      "Pour Temp": -0.0004927118699236714,
+      "90Sec Temp": -0.0007119624797865636,
+      "pH": -0.00045431658045442245,
+      "TA": 0.006821668273113176,
+      "TDS__1": 0.0013393291098514912,
+      "Percent Extraction": 0.006849302253077211,
+      "Dose": 0.011508240705251057,
+      "Grind": 0.00017089114492583143,
+      "Brew Mass": -0.003628188785254077
+    }
+  },
+  "importance_family": {
+    "Sour": {
+      "Temperature": 0.0034487992859906537,
+      "Acidity": 0.007835593190531471,
+      "Strength/Extraction": 0.020866238290363815,
+      "Recipe/Dose": 0.015901968068891936
+    },
+    "Bitter": {
+      "Temperature": 1.1440712219706797e-05,
+      "Acidity": 0.006605599296171628,
+      "Strength/Extraction": 0.01566484315567572,
+      "Recipe/Dose": 0.008136184666339946
+    },
+    "Sweet": {
+      "Temperature": -0.007041979499929803,
+      "Acidity": 0.0014467429976642724,
+      "Strength/Extraction": 0.031627493347215554,
+      "Recipe/Dose": 0.00996091588701279
+    },
+    "Fruit": {
+      "Temperature": -0.00451165407916274,
+      "Acidity": -0.001943208289544262,
+      "Strength/Extraction": 0.004271667676041974,
+      "Recipe/Dose": 0.009310237935491007
+    },
+    "Citrus": {
+      "Temperature": 0.0005918222019100657,
+      "Acidity": 0.0075291468739392365,
+      "Strength/Extraction": 0.00941108623019593,
+      "Recipe/Dose": 0.0080908274450592
+    }
+  },
+  "skill": {
+    "Sour": {
+      "best_model": "LogReg",
+      "best_auc": 0.6302939573001302,
+      "ceiling": 0.6354473541493647,
+      "skill_fraction": 0.9619527684272693
+    },
+    "Bitter": {
+      "best_model": "LogReg",
+      "best_auc": 0.600850083738706,
+      "ceiling": 0.6098462499624318,
+      "skill_fraction": 0.9181021998766226
+    },
+    "Sweet": {
+      "best_model": "LogReg",
+      "best_auc": 0.5769424866811563,
+      "ceiling": 0.5717605721275834,
+      "skill_fraction": 1.072211165545894
+    },
+    "Fruit": {
+      "best_model": "RandomForest",
+      "best_auc": 0.5015256411017628,
+      "ceiling": 0.5276576695507083,
+      "skill_fraction": 0.055161592662955165
+    },
+    "Citrus": {
+      "best_model": "LogReg",
+      "best_auc": 0.5788570160748722,
+      "ceiling": 0.5887578757071331,
+      "skill_fraction": 0.888450917134047
+    }
+  }
+}
