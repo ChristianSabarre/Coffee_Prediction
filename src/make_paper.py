@@ -47,14 +47,18 @@ st_auth = S("a", fontSize=11, leading=13, alignment=TA_CENTER)
 st_aff = S("af", fontName="Times-Italic", fontSize=9.5, leading=11.5, alignment=TA_CENTER)
 st_abs = S("ab", fontName="Times-Bold", fontSize=9, leading=10.6, firstLineIndent=10)
 st_key = S("k", fontName="Times-BoldItalic", fontSize=9, leading=10.6, firstLineIndent=10)
-st_h1 = S("h1", fontSize=10, leading=12, alignment=TA_CENTER, spaceBefore=9, spaceAfter=3)
+st_h1 = S("h1", fontSize=10, leading=12, alignment=TA_CENTER, spaceBefore=7, spaceAfter=2)
 st_h2 = S("h2", fontName="Times-BoldItalic", fontSize=10, leading=12, alignment=TA_LEFT,
-          spaceBefore=6, spaceAfter=2)
+          spaceBefore=5, spaceAfter=1)
 st_body = S("b", firstLineIndent=10)
 st_body0 = S("b0")
 st_cap = S("c", fontSize=8, leading=9.4, alignment=TA_CENTER, spaceBefore=3, spaceAfter=6)
 st_tcap = S("tc", fontSize=8, leading=9.4, alignment=TA_CENTER, spaceAfter=3)
-st_ref = S("r", fontSize=8, leading=9.3, firstLineIndent=-9, leftIndent=9)
+# Number at the left margin, text indented (hanging indent), with a small gap between
+# entries. The IEEE style guide asks for a double space between entries; the IEEE
+# conference template sets them tight. 2pt is a visible separation without burning a
+# column of space.
+st_ref = S("r", fontSize=8, leading=9.3, firstLineIndent=-9, leftIndent=9, spaceAfter=2)
 st_cell = S("cl", fontSize=7.6, leading=8.8, alignment=TA_CENTER, firstLineIndent=0)
 st_cellL = S("cll", fontSize=7.6, leading=8.8, alignment=TA_LEFT, firstLineIndent=0)
 st_cellH = S("clh", fontName="Times-Bold", fontSize=7.6, leading=8.8, alignment=TA_CENTER,
@@ -103,8 +107,8 @@ def table(rows, caption, colw, align_left_first=True):
         ("LINEBELOW", (0, 0), (-1, 0), 0.5, "black"),
         ("LINEBELOW", (0, -1), (-1, -1), 0.9, "black"),
         ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-        ("TOPPADDING", (0, 0), (-1, -1), 1.6),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 1.6),
+        ("TOPPADDING", (0, 0), (-1, -1), 1.1),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 1.1),
         ("LEFTPADDING", (0, 0), (-1, -1), 2),
         ("RIGHTPADDING", (0, 0), (-1, -1), 2),
     ]))
@@ -157,51 +161,46 @@ p("The same coffee, ordered twice from two branches of the same chain, does not 
   "Control Chart [2] to answer it.", indent=False)
 p("Verifying that guidance requires sensory panels, which are slow, expensive and dependent "
   "on trained assessors. A large roaster can absorb that cost; the independent caf&eacute;s "
-  "and small roasters that make up most of the market, including in the Philippines, cannot "
-  "run a panel every time they consider changing a recipe. This motivates a substitution: "
-  "brew strength, extraction yield, pH and titratable acidity are all measurable in a "
-  "working caf&eacute; with a refractometer and a pH meter, and if those numbers carry "
-  "enough information about perceived taste they could screen recipes cheaply, leaving "
-  "panels to validate a shortlist.")
-p("Machine learning suits this problem for two reasons. The mapping from brew chemistry to "
+  "and small roasters that make up most of the market, including in the Philippines, cannot. "
+  "This motivates a substitution: strength, extraction yield, pH and titratable acidity are "
+  "all measurable in a working caf&eacute; with a refractometer and a pH meter, and if those "
+  "numbers carry enough information about perceived taste they could screen recipes cheaply, "
+  "leaving panels to validate a shortlist.")
+p("Machine learning suits this problem for two reasons: the mapping from brew chemistry to "
   "perception is nonlinear, interactive and extremely noisy across individuals; and "
   "permutation-based interpretation lets us ask which measurements actually carry the "
   "information rather than assuming it. That second use is what makes the study more than a "
-  "prediction exercise, because we treat one question as central. Batali et al. [3] reported "
-  "that brew temperature, at fixed strength and extraction, has little effect on sensory "
-  "profile&mdash;a counterintuitive result, since brewing guidance has long specified "
-  "temperature closely. Their evidence came from analysis of variance on group means. We "
-  "re-examine it predictively, placing temperature in direct competition with acidity, "
-  "strength and extraction inside a single model.")
+  "prediction exercise. Batali et al. [3] reported that brew temperature, at fixed strength "
+  "and extraction, has little effect on sensory profile&mdash;counterintuitive, since brewing "
+  "guidance has long specified temperature closely&mdash;using analysis of variance on group "
+  "means. We re-examine it predictively, placing temperature in direct competition with "
+  "acidity, strength and extraction inside a single model.")
 
 # -------- II. Related Work
 h1("Related Work")
-p("The dataset originates from a coordinated series of UC Davis Coffee Center studies. Frost "
-  "et al. [1] mapped how brew strength, yield and roast level shape sensory quality using "
-  "trained descriptive panels; Cotter et al. [4] showed that consumer preference is spread "
-  "across a wide range of strengths and extraction yields rather than concentrated at one "
-  "optimum; and Guinard et al. [2] consolidated this into a revised Coffee Brewing Control "
-  "Chart.", indent=False)
+p("The dataset originates from a series of UC Davis Coffee Center studies. Frost et al. [1] "
+  "mapped how strength, yield and roast shape sensory quality using trained panels; Cotter "
+  "et al. [4] showed consumer preference is spread across a wide range of strengths and "
+  "extraction yields rather than concentrated at one optimum; Guinard et al. [2] "
+  "consolidated this into a revised Coffee Brewing Control Chart.", indent=False)
 p("Two studies bear directly on our variables of interest. Batali et al. [3] varied brew "
-  "temperature across 87, 90 and 93&nbsp;&deg;C while holding strength and extraction "
-  "fixed, and found little consequent change in sensory profile. Separately, Batali et al. "
-  "[5] examined titratable acidity and pH explicitly, and reported that titratable acidity "
-  "tracks perceived sourness more closely than pH does. Ristenpart et al. [6] showed that "
-  "beverage temperature at the moment of drinking shifts preference.")
+  "temperature across 87, 90 and 93&nbsp;&deg;C while holding strength and extraction fixed, "
+  "and found little consequent change in sensory profile; separately, Batali et al. [5] "
+  "reported that titratable acidity tracks perceived sourness more closely than pH does. "
+  "Ristenpart et al. [6] showed that beverage temperature at the moment of drinking shifts "
+  "preference.")
 p("Methodologically, all of the above rely on inferential statistics&mdash;analysis of "
   "variance, correspondence analysis of check-all-that-apply (CATA) counts, and hedonic "
-  "scaling. CATA is a well-established consumer characterisation method whose biases and "
-  "design sensitivities have been studied in detail [7]. These techniques test whether group "
-  "means differ; they do not quantify how well an individual response can be predicted from "
-  "measurements, nor how much predictable signal exists at all.")
-p("Machine learning has recently been applied to this same dataset. Gunning et al. [8] "
+  "scaling&mdash;CATA being a well-established method whose biases have been studied in "
+  "detail [7]. These techniques test whether group means differ; they do not quantify how "
+  "well an individual response can be predicted, nor how much predictable signal exists.")
+p("Machine learning has recently been applied to this same dataset: Gunning et al. [8] "
   "predicted consumer liking from sensory attributes, finding just-about-right acidity, "
   "flavour intensity and CATA sweetness to be dominant drivers. Their predictors, however, "
-  "are themselves sensory judgements supplied by consumers. The present study inverts the "
-  "direction: we predict the sensory descriptors from purely instrumental measurements, "
-  "which is the formulation relevant to replacing a panel rather than summarising one. We "
-  "are not aware of prior work that does this on this dataset, or that quantifies the "
-  "resulting irreducible error.")
+  "are themselves consumer judgements. The present study inverts the direction, predicting "
+  "the sensory descriptors from purely instrumental measurements&mdash;the formulation "
+  "relevant to replacing a panel rather than summarising one. We are aware of no prior work "
+  "doing this on this dataset, or quantifying the resulting irreducible error.")
 
 # -------- III. Purpose
 h1("Purpose of the Study")
@@ -211,35 +210,33 @@ p("<b>General objective.</b> To develop and evaluate a machine learning model th
   indent=False)
 p("<i>(1)</i> To characterise, through exploratory analysis, the distributions of and "
   "relationships among brew temperature, pH, titratable acidity, strength, extraction yield "
-  "and the consumer-reported descriptors. <i>(2)</i> To build binary classifiers, one per "
-  "descriptor, predicting sour, bitter, sweet, fruit and citrus from physicochemical "
-  "variables using regularised logistic regression, random forests and gradient boosting. "
-  "<i>(3)</i> To evaluate them under grouped cross-validation that prevents information "
-  "about a brew condition from crossing the train/test boundary, reporting F1, ROC-AUC, "
-  "PR-AUC, precision and recall against an explicit no-skill baseline. <i>(4)</i> To "
-  "establish the maximum performance attainable by any brew-level model given consumer "
-  "disagreement, and to interpret results relative to that bound rather than in absolute "
-  "terms. <i>(5)</i> To determine, through grouped permutation importance, whether "
-  "temperature or acidity contributes more to each attribute, and to translate the findings "
-  "into practical guidance for coffee businesses.", indent=False)
+  "and the consumer-reported descriptors, and to build binary classifiers predicting sour, "
+  "bitter, sweet, fruit and citrus from those variables. <i>(2)</i> To evaluate them under "
+  "grouped cross-validation that prevents information about a brew condition from crossing "
+  "the train/validation/test boundary, reporting F1, ROC-AUC, PR-AUC, precision and recall "
+  "against an explicit no-skill baseline, and to establish the maximum performance "
+  "attainable by any brew-level model given consumer disagreement. <i>(3)</i> To determine, "
+  "through grouped permutation importance, whether temperature or acidity contributes more "
+  "to each attribute, and to translate the findings into practical guidance for coffee "
+  "businesses.", indent=False)
 
 # -------- IV. Problem statement
 h1("Problem Statement")
 p("A coffee producer cannot currently tell, without a panel, how a given set of brewing "
-  "conditions will taste to consumers. <b>The prediction task:</b> given a brew's measurable "
-  "properties&mdash;brew, pour and 90&nbsp;s temperatures, pH, titratable acidity, total "
-  "dissolved solids, percent extraction, dose, grind and brew mass&mdash;predict the "
-  "probability that a consumer reports each of five taste attributes. We treat this as five "
-  "independent binary problems, since a single cup can elicit several descriptors at once.",
-  indent=False)
-p("A structural caveat follows from the design. The predictors describe the cup, not the "
-  "drinker, so every consumer tasting the same brew receives an identical feature vector "
-  "while giving different answers. Performance is therefore bounded above by consumer "
-  "agreement; we quantify that bound and report performance relative to it rather than "
-  "mentioning it in passing. <b>Beneficiaries:</b> roasters and caf&eacute; operators gain a "
-  "cheap screening tool for recipe development, quality-control teams gain a link from "
-  "instrument readings to expected flavour, and sensory researchers gain an estimate of how "
-  "much taste information brew chemistry actually encodes.")
+  "conditions will taste. <b>The prediction task:</b> given a brew's measurable "
+  "properties&mdash;brew, pour and 90&nbsp;s temperatures, pH, titratable acidity, TDS, "
+  "percent extraction, dose, grind and brew mass&mdash;predict the probability that a "
+  "consumer reports each of five taste attributes, treated as five independent binary "
+  "problems since a cup can elicit several at once.", indent=False)
+p("A structural caveat follows: the predictors describe the cup, not the drinker, so every "
+  "consumer tasting the same brew receives an identical feature vector while giving "
+  "different answers, and performance is bounded above by consumer agreement (Section VIII). "
+  "<b>Beneficiaries:</b> roasters and caf&eacute; operators gain a cheap screening tool for "
+  "recipe development, quality-control teams gain a link from instrument readings to "
+  "expected flavour, and sensory researchers gain an estimate of how much taste information "
+  "brew chemistry encodes. <b>Practical significance:</b> if pH and titratable acidity "
+  "predict perceived sourness, recipes can be screened at a fraction of the cost of consumer "
+  "testing, reserving panels for final validation.")
 
 # -------- V. Dataset
 h1("Dataset Description")
@@ -253,13 +250,13 @@ table([["Property", "Value"],
       "TABLE I.&nbsp;&nbsp;D<font size=6>ATASET SUMMARY</font>",
       [0.75 * inch, 2.53 * inch])
 p("The data come from a 3&times;3&times;3 factorial experiment varying target brew "
-  "temperature (87, 90, 93&nbsp;&deg;C), total dissolved solids (1.00, 1.25, 1.50%) and "
-  "percent extraction (16, 20, 24%). Each row records one consumer's assessment of one "
-  "served cup: design identifiers, physicochemical measurements, and consumer responses "
-  "including 9-point hedonic liking, just-about-right ratings and 17 binary CATA "
-  "descriptors. It pairs instrumental chemistry with subjective taste labels on the same "
-  "cups&mdash;exactly the structure this task requires&mdash;and derives from peer-reviewed "
-  "work [4], [6].", indent=False)
+  "temperature (87, 90, 93&nbsp;&deg;C), TDS (1.00, 1.25, 1.50%) and percent extraction (16, "
+  "20, 24%). Each row records one consumer's assessment of one served cup: design "
+  "identifiers, physicochemical measurements, and consumer responses including 9-point "
+  "hedonic liking, just-about-right ratings and 17 binary CATA descriptors. It pairs "
+  "instrumental chemistry with subjective taste labels on the same cups&mdash;the structure "
+  "this task requires&mdash;derives from peer-reviewed work [4], [6], and is archived on "
+  "Dryad under CC0 [9].", indent=False)
 p("<b>Correction to our proposal.</b> We previously stated the dataset contains no missing "
   "values. It does: <font face='Courier'>Titration pH</font> has 84 missing entries (2.6%), "
   "attributed by the documentation to unrecorded endpoints. The variable is a process check "
@@ -273,14 +270,19 @@ h2("A", "The design is larger than 27 points")
 p("At face value the 3,186 rows contain only 27 distinct predictor vectors, since every "
   "consumer tasting a given condition receives identical measurements. That would be a weak "
   "basis for supervised learning regardless of the row count.", indent=False)
-p("Inspection shows otherwise. Each condition was brewed repeatedly across the 18 tasting "
-  "sessions, and a drip brewer does not reproduce a target exactly. Grouping by condition "
-  "and session recovers <b>162 distinct measured vectors</b>&mdash;27 conditions brewed six "
-  "times each, roughly 20 tastings per batch. The six batches of condition 87-1.5-24, "
-  "nominally the same coffee, span 1.38&ndash;1.69% TDS and 21.9&ndash;26.7% extraction. "
-  "This drift is informative variation in precisely the variables of interest, and it is "
-  "what makes the problem tractable.")
-h2("B", "Signal and its absence")
+p("Inspection shows otherwise. Each condition was brewed repeatedly across the 18 sessions, "
+  "and a drip brewer does not reproduce a target exactly. Grouping by condition and session "
+  "recovers <b>162 distinct measured vectors</b>&mdash;27 conditions brewed six times each, "
+  "roughly 20 tastings per batch. The six batches of condition 87-1.5-24, nominally the same "
+  "coffee, span 1.38&ndash;1.69% TDS and 21.9&ndash;26.7% extraction. This drift is "
+  "informative variation in precisely the variables of interest.")
+h2("B", "Distributions and signal")
+p("Across the 162 batches the predictors are unimodal and well spread: brew temperature "
+  "77.6&ndash;86.7&nbsp;&deg;C (mean 81.9, SD 2.3), TDS 0.93&ndash;2.29% (1.27, 0.23), "
+  "extraction 13.97&ndash;36.64% (20.4, 3.3), pH 4.94&ndash;5.15 (5.04, 0.05) and titratable "
+  "acidity 3.9&ndash;10.2&nbsp;mL (5.7, 1.1). Attribute prevalence is imbalanced but "
+  "workable, 33.9% (sour) down to 15.8% (fruit). There are no duplicate rows and every judge "
+  "completed all 27 cups.", indent=False)
 fig("figures/fig4_signal_compact.png",
     "Fig. 1.&nbsp;&nbsp;Batch-level sourness rate against brew chemistry. Strength and "
     "titratable acidity track perceived sourness; brew temperature does not. Bitterness "
@@ -302,25 +304,25 @@ p("A principal component analysis reinforces this: the first two components hold
 # -------- VII. Preprocessing
 h1("Data Preprocessing")
 p("<b>Feature engineering.</b> Titratable acidity is derived as the difference between the "
-  "final and initial burette readings, giving the volume of 0.1&nbsp;M NaOH required to "
-  "bring 50&nbsp;mL of coffee to pH 8.2. This reproduces the dataset's own recorded volume "
+  "final and initial burette readings&mdash;the volume of 0.1&nbsp;M NaOH required to bring "
+  "50&nbsp;mL of coffee to pH 8.2&mdash;which reproduces the dataset's own recorded volume "
   "to floating-point precision, confirming our reading of the protocol. pH and titratable "
   "acidity are retained together: pH measures acid strength, titratable acidity measures "
-  "acid quantity, and they are not interchangeable [5]. The resulting feature set is ten "
-  "measured variables in four families&mdash;<i>temperature</i> (brew, pour, 90&nbsp;s), "
+  "acid quantity, and they are not interchangeable [5]. The feature set is ten measured "
+  "variables in four families&mdash;<i>temperature</i> (brew, pour, 90&nbsp;s), "
   "<i>acidity</i> (pH, titratable acidity), <i>strength/extraction</i> (TDS, percent "
-  "extraction) and <i>recipe/dose</i> (dose, grind, brew mass)&mdash;which matter for the "
-  "interpretation in Section IX.", indent=False)
-p("<b>Exclusions.</b> The Low/Medium/High design labels for temperature, TDS and extraction "
-  "are excluded: they are the experimenter's intent rather than measurements, they identify "
-  "the factorial cell directly&mdash;which would let a model look up a cell's mean response "
-  "instead of learning chemistry&mdash;and they would be unavailable in deployment. The "
-  "brewer program code is excluded for the same reason. Consumer identifiers are excluded "
-  "because a model that knows who is tasting answers a different question than the one "
-  "posed. Liking, purchase intent and just-about-right ratings are excluded as they are "
-  "recorded concurrently with the CATA labels and would constitute leakage.")
-p("<b>Scaling, imbalance and outliers.</b> Features are standardised for logistic regression "
-  "and left raw for tree models, with the scaler fitted inside each training fold only. "
+  "extraction) and <i>recipe/dose</i> (dose, grind, brew mass).", indent=False)
+p("<b>Exclusions.</b> The Low/Medium/High design labels are excluded: they are the "
+  "experimenter's intent rather than measurements, they identify the factorial cell "
+  "directly&mdash;letting a model look up a cell's mean response instead of learning "
+  "chemistry&mdash;and they are unavailable in deployment. The brewer program code goes for "
+  "the same reason. Consumer identifiers are excluded because a model that knows who is "
+  "tasting answers a different question. Liking, purchase intent and just-about-right "
+  "ratings are excluded as leakage: they are recorded concurrently with the CATA labels.")
+p("<b>Encoding, scaling, imbalance and outliers.</b> No categorical encoding is required: "
+  "every retained predictor is a continuous instrument reading, the only categorical "
+  "columns having been excluded above. Features are standardised for logistic regression and "
+  "left raw for tree models, with the scaler fitted inside each training fold only. "
   "Prevalence ranges from 15.8% to 33.9%; we use class weighting rather than resampling, "
   "which avoids duplicating or discarding tastings. No outliers are removed&mdash;the "
   "extreme batches are real brews that were measured and served, and they occupy the ends of "
@@ -330,9 +332,11 @@ p("<b>Scaling, imbalance and outliers.</b> Features are standardised for logisti
 h1("Methodology")
 h2("A", "Grouped validation and a splitter pitfall")
 p("Each condition contributes 118 tastings, so a random row-wise split would place the same "
-  "brew on both sides of the boundary. We therefore group by target brew condition. Applying "
-  "scikit-learn's <font face='Courier'>GroupKFold</font> directly, however, produced ROC-AUC "
-  "near 0.500 for every descriptor&mdash;and the cause is not the model. "
+  "brew on both sides of the boundary. Hierarchically structured data require the grouping "
+  "variable to be respected by the split [10], so brew condition is our "
+  "train/validation/test partitioning key throughout. Applying scikit-learn's "
+  "<font face='Courier'>GroupKFold</font> directly, however, produced ROC-AUC near 0.500 for "
+  "every descriptor&mdash;and the cause is not the model. "
   "<font face='Courier'>GroupKFold</font> assigns groups deterministically in sorted label "
   "order; because our labels encode temperature first, each fold received the three "
   "temperature variants of a single (TDS, extraction) cell. Within such a fold, strength and "
@@ -344,7 +348,7 @@ p("We correct this two ways: condition-to-fold assignment is randomly permuted s
   "ranking comparison is made.")
 demo_rows = [["Descriptor", "Ungrouped<br/>(pooled)", "Sorted GKF<br/>(per fold)",
               "Sorted GKF<br/>(pooled)", "Shuffled GKF<br/>(pooled)"]]
-for t in TARGETS:
+for t in ["Sour", "Bitter", "Citrus"]:      # the three with real signal
     d = DEMO[t]
     demo_rows.append([t, f"{d['naive_kfold_pooled_auc']:.3f}",
                       f"{d['sorted_groupkfold_perfold_auc']:.3f}",
@@ -358,40 +362,36 @@ p("The two middle columns come from identical predictions and differ by 0.12 for
   "the correct grouped estimate, so leakage is not inflating our numbers. The grouping is "
   "retained regardless, since a higher-capacity model would exploit it.", indent=False)
 h2("B", "The attainable ceiling")
-p("For a condition with true probability <i>p</i> of eliciting a descriptor, an observed "
-  "rate <i>r</i> over <i>n</i> tastings satisfies Var(<i>r</i>) = Var(<i>p</i>) + "
+p("For a condition with true probability <i>p</i> of eliciting a descriptor, an observed rate "
+  "<i>r</i> over <i>n</i> tastings satisfies Var(<i>r</i>) = Var(<i>p</i>) + "
   "E[<i>p</i>(1&minus;<i>p</i>)/<i>n</i>]. The second term is binomial sampling noise, for "
   "which <i>r</i>(1&minus;<i>r</i>)/(<i>n</i>&minus;1) is unbiased; subtracting it recovers "
-  "Var(<i>p</i>), the genuine spread of brew quality. Fitting a beta distribution by "
-  "moments and integrating gives the AUC of an oracle that knows every <i>p</i> exactly.",
-  indent=False)
-p("We anchor this at condition level (118 tastings each) rather than batch level (about 20): "
-  "with 20 tasters the binomial noise is as large as the entire between-batch spread, and "
-  "the correction becomes unstable&mdash;for sweetness it removes the whole signal and "
-  "returns 0.500, a bound the fitted models visibly exceed. An estimator that real models "
-  "beat is not a ceiling. A label permutation test independently checks whether any "
+  "Var(<i>p</i>). Fitting a beta distribution by moments and integrating gives the AUC of an "
+  "oracle that knows every <i>p</i>&mdash;an upper bound for <i>any</i> model, since all of "
+  "them must assign one score per brew.", indent=False)
+p("We anchor this at condition level (118 tastings each) rather than batch level (about 20). "
+  "With 20 tasters the binomial noise is as large as the entire between-batch spread and the "
+  "correction becomes unstable&mdash;for sweetness it removes the whole signal and returns "
+  "0.500, a bound the fitted models visibly exceed, and an estimator that real models beat "
+  "is not a ceiling. A label permutation test independently checks whether any "
   "between-condition spread exists.")
 h2("C", "Models and tuning")
-p("We compare a no-skill reference, L2-regularised logistic regression, a random forest [9] "
-  "and histogram gradient boosting, all in scikit-learn [10]. Hyperparameters are selected by "
+p("We compare a no-skill reference, L2-regularised logistic regression, a random forest [11] "
+  "and histogram gradient boosting, all in scikit-learn [12]. Hyperparameters are selected by "
   "grid search in an inner grouped, shuffled cross-validation nested inside each training "
   "fold, and the whole procedure is repeated over five independent condition-to-fold "
-  "assignments; we report mean &plusmn; standard deviation across repeats, capturing "
-  "sensitivity to the split&mdash;the dominant source of variability with 27 groups. Class "
-  "imbalance is handled by class weighting, and thresholds for F1, precision and recall are "
-  "chosen to maximise F1 on the training fold, then applied unchanged to the test fold.",
-  indent=False)
+  "assignments. With only 27 groups the choice of split is itself a large source of "
+  "variance [13], so we report mean &plusmn; standard deviation across repeats rather than a "
+  "single figure. Class imbalance is handled by class weighting, and thresholds for F1, "
+  "precision and recall are chosen to maximise F1 on the training fold, then applied "
+  "unchanged to the test fold.", indent=False)
 p("The no-skill reference is a single global constant rather than scikit-learn's "
-  "<font face='Courier'>DummyClassifier</font>, which under pooled scoring is subtly wrong: "
-  "it emits each fold's own training prevalence, and pooling those slightly different "
-  "constants manufactures a ranking, yielding a no-skill AUC of 0.43 from a model with no "
-  "inputs.")
+  "<font face='Courier'>DummyClassifier</font>, which under pooled scoring emits each fold's "
+  "own training prevalence; pooling those slightly different constants manufactures a "
+  "ranking, yielding a no-skill AUC of 0.43 from a model with no inputs.")
 
 # -------- IX. Results
 h1("Results and Discussion")
-fig("figures/fig7_model_comparison.png",
-    "Fig. 2.&nbsp;&nbsp;Pooled out-of-fold ROC-AUC by descriptor and model. Dotted lines "
-    "mark the attainable ceiling implied by consumer disagreement.")
 res_rows = [["Descriptor", "Prev.", "LogReg", "RF", "HistGB", "Ceiling", "% of<br/>signal"]]
 for t in TARGETS:
     s = SKILL[t]
@@ -407,20 +407,18 @@ table(res_rows, "TABLE III.&nbsp;&nbsp;P<font size=6>OOLED OUT-OF-FOLD</font> RO
 p("<b>The models capture nearly all available signal.</b> For sour, bitter, sweet and citrus "
   "the best model lands within 0.01 AUC of the ceiling, recovering 89&ndash;96% of the "
   "attainable signal. Judged in isolation an AUC of 0.630 looks unimpressive; judged against "
-  "a ceiling of 0.635 it is close to everything the data permit. That reframing changes the "
-  "engineering conclusion entirely: effort spent on better models would be wasted, whereas "
-  "effort spent on features describing the drinker would not.", indent=False)
+  "a ceiling of 0.635 it is close to everything the data permit, which changes the "
+  "engineering conclusion entirely: effort spent on better models would be wasted, effort "
+  "spent on features describing the drinker would not.", indent=False)
 p("Sweetness recovers slightly more than 100%, which is not physically possible and instead "
-  "reflects estimation error in the ceiling: the variance correction is a point estimate, so "
-  "a model landing 0.005 above it should be read as matching the bound, not beating it. We "
-  "report the figure rather than clipping it, since the discrepancy indicates the precision "
-  "of the bound.")
-p("<b>Model capacity is irrelevant here.</b> Logistic regression, random forest and gradient "
-  "boosting finish within about 0.02 AUC of one another, and the linear model is marginally "
-  "best throughout. When three learners of very different flexibility agree this closely, "
-  "the constraint is the information content of the features, not the capacity of the "
-  "learner. We report this as a negative result about model complexity: the random forest "
-  "proposed in our plan buys nothing over a regularised linear baseline.")
+  "reflects estimation error in the ceiling: the correction is a point estimate, so a model "
+  "landing 0.005 above it matches the bound rather than beating it.")
+p("<b>Model capacity is irrelevant here.</b> All three learners finish within about 0.02 AUC "
+  "of one another, and the linear model is marginally best throughout. When three models of "
+  "very different flexibility agree this closely, the constraint is the information content "
+  "of the features, not the capacity of the learner&mdash;a negative result about model "
+  "complexity: the random forest proposed in our plan buys nothing over a regularised linear "
+  "baseline.")
 p("<b>Fruit is a negative result.</b> Its between-condition spread is statistically "
   "indistinguishable from random assignment "
   f"(permutation p&nbsp;=&nbsp;{CEIL['Fruit']['permutation_p']:.2f}), and every model sits "
@@ -435,125 +433,136 @@ for t in TARGETS:
 table(fam_rows, "TABLE IV.&nbsp;&nbsp;P<font size=6>ERMUTATION IMPORTANCE BY FAMILY "
                 "(&Delta;AUC &times; 10</font><super>&minus;3</super><font size=6>)</font>",
       [0.64 * inch, 0.7 * inch, 0.6 * inch, 0.52 * inch, 0.48 * inch])
-p("<b>Acidity beats temperature; strength beats both.</b> Because the predictors are "
-  "collinear&mdash;the three temperature readings move together, dose tracks TDS&mdash;"
-  "permuting a single column lets its correlated partners compensate, making everything "
-  "appear unimportant. We therefore permute whole families at once, which asks the question "
-  "of interest: if all temperature information were destroyed, would the model degrade?",
-  indent=False)
+p("<b>Acidity beats temperature; strength beats both.</b> Permutation importance is known to "
+  "be unreliable when predictors are correlated [14], and ours are&mdash;the three "
+  "temperature readings move together, and dose tracks TDS. Permuting a single column lets "
+  "its correlated partners compensate, making everything appear unimportant. We therefore "
+  "permute whole families at once, which asks the question of interest: if all temperature "
+  "information were destroyed, would the model degrade?", indent=False)
 p("It would not. The ordering is identical for every descriptor with signal: strength and "
   "extraction first, recipe and dose second, acidity third, temperature last. For sourness, "
   "permuting strength and extraction costs six times as much AUC as permuting all three "
   "temperature readings together; for bitterness the temperature family costs essentially "
   "nothing (&Delta;AUC = +0.00001), and for sweetness it is negative&mdash;the signature of a "
-  "variable the model would do better to ignore. Acidity contributes consistently, and "
-  "always more than temperature, which is the direct answer to the question posed; that "
-  "titratable acidity outranks pH among individual features agrees with Batali et al. [5].")
+  "variable the model would do better to ignore. Acidity contributes consistently and always "
+  "more than temperature, which answers the question posed; that titratable acidity outranks "
+  "pH agrees with Batali et al. [5].")
 p("This corroborates Batali et al. [3] by a different route: their conclusion came from "
   "analysis of variance on group means, ours from asking a predictive model which "
   "measurements it relies on. The scope condition should be stated plainly&mdash;this "
   "licenses no claim that temperature is irrelevant in general, only that within "
-  "87&ndash;93&nbsp;&deg;C, at controlled strength and extraction, it adds no predictive "
+  "87&ndash;93&nbsp;&deg;C at controlled strength and extraction it adds no predictive "
   "information about these descriptors.")
 h2("A", "The question a business would actually ask")
 p("No caf&eacute; needs to know whether one customer will call a cup sour; it needs to know "
-  "what fraction will. Aggregating to the 162 batches and predicting that proportion, under "
-  "leave-one-condition-out validation, averages away much of the binomial noise that caps "
-  "the individual-level task.", indent=False)
-rate_rows = [["Descriptor", "R<super>2</super> (ridge)", "MAE (pp)", "Pearson r"]]
-for t in TARGETS:
-    r = RATE[f"{t}|Ridge"]
-    rate_rows.append([t, f"{r['r2']:+.2f}", f"{100*r['mae']:.1f}", f"{r['pearson']:+.2f}"])
-table(rate_rows, "TABLE V.&nbsp;&nbsp;B<font size=6>ATCH-LEVEL RATE PREDICTION</font>",
-      [0.8 * inch, 0.78 * inch, 0.6 * inch, 0.7 * inch])
-p("This is the deployable form of the result, and it should be described precisely. Ridge "
-  "regression explains 41% of the between-batch variance in the sourness rate and 28% for "
-  "bitterness, with mean absolute errors near 9 percentage points. That is a moderate "
-  "predictor, not a precise one: it is adequate for <i>ranking</i> candidate recipes by "
-  "expected sourness, and inadequate for quoting an exact consumer percentage. Fruit is "
-  "again at or below zero. Ridge matches or beats the random forest on every descriptor, "
-  "consistent with the classification results.", indent=False)
+  "what fraction will. Aggregating to the 162 batches and predicting that proportion under "
+  "leave-one-condition-out validation averages away much of the binomial noise. Ridge "
+  "regression explains "
+  f"{100*RATE['Sour|Ridge']['r2']:.0f}% of the between-batch variance in the sourness rate "
+  f"(MAE {100*RATE['Sour|Ridge']['mae']:.1f}&nbsp;pp) and "
+  f"{100*RATE['Bitter|Ridge']['r2']:.0f}% for bitterness "
+  f"(MAE {100*RATE['Bitter|Ridge']['mae']:.1f}&nbsp;pp); sweet and citrus reach "
+  f"{100*RATE['Sweet|Ridge']['r2']:.0f}% and {100*RATE['Citrus|Ridge']['r2']:.0f}%, and "
+  "fruit is at or below zero. This is the deployable form of the result, and it is a "
+  "moderate predictor: adequate for <i>ranking</i> recipes by expected sourness, inadequate "
+  "for quoting an exact consumer percentage. Ridge again matches or beats the random forest "
+  "throughout.", indent=False)
 h2("B", "Limitations")
 p("The experiment covers one medium-roast washed Honduran coffee, one drip brewer and a "
   "predominantly college-age Californian panel; nothing here should be assumed to transfer "
   "to espresso, other origins or other populations. Twenty-seven groups is few for "
-  "cross-validation, which is why we report sensitivity to the split. The ceiling assumes "
+  "cross-validation, hence the reported sensitivity to the split. The ceiling assumes "
   "consumers respond independently given the brew, ignoring session and serving-order "
   "effects, and would be somewhat lower if those were modelled.", indent=False)
 
 # -------- X. Conclusion
 h1("Conclusion")
-p("Brew measurements carry a real but modest signal about individual taste perception, and "
-  "our models extract nearly all of it: within 0.01 AUC of the maximum any brew-level model "
-  "could achieve. The limiting factor is consumer disagreement, not modelling technique. "
-  "Strength and extraction dominate, acidity contributes, and brew temperature contributes "
-  "essentially nothing within 87&ndash;93&nbsp;&deg;C, confirming an existing "
-  "analysis-of-variance result by predictive means. Fruit has no recoverable signal. "
-  "Methodologically, a balanced factorial design can interact badly with a deterministic "
-  "grouped splitter, understating AUC by 0.12; pooled out-of-fold scoring with randomised "
-  "fold assignment repairs it.", indent=False)
-p("<b>Deployment.</b> The natural home for this model is a screening layer in a roastery or "
-  "caf&eacute; quality-control workflow: a brewer logs TDS, extraction, pH and titratable "
+p("Brew measurements carry a real but modest signal about taste perception, and our models "
+  "extract nearly all of it&mdash;within 0.01 AUC of the maximum any brew-level model could "
+  "achieve&mdash;so the limit is consumer disagreement, not technique. Strength and "
+  "extraction dominate, acidity contributes, temperature contributes nothing, and fruit has "
+  "no recoverable signal. Methodologically, a balanced factorial design can interact badly "
+  "with a deterministic grouped splitter, understating AUC by 0.12.", indent=False)
+p("<b>Deployment.</b> The natural home for this model is a screening layer in caf&eacute; or "
+  "roastery quality control: a brewer logs TDS, extraction, pH and titratable "
   "acidity&mdash;readings many already take&mdash;and the model returns expected consumer "
   "response rates, letting recipes be ranked in software with panels reserved for the "
-  "shortlist. Much as a property portal flags whether a listing's asking price is consistent "
-  "with its attributes, the system flags whether a recipe's expected sensory profile matches "
-  "its intent. The output must always be a population rate with an interval, never a verdict "
-  "about a single cup.")
+  "shortlist. Much as a property portal flags whether a listing's asking price fits its "
+  "attributes, the system flags whether a recipe's expected sensory profile matches its "
+  "intent&mdash;always as a population rate, never a verdict on one cup.")
 p("<b>Future work.</b> The clearest direction is consumer covariates: this dataset already "
   "contains a two-segment preference clustering, and personalising beyond the population "
-  "rate is where the remaining headroom lies. Extending across roast levels and origins may "
-  "make the aromatic descriptors predictable.")
+  "rate escapes the brew-level ceiling entirely. Extending across roast levels and origins "
+  "may make the aromatic descriptors predictable.")
 
 # -------- XI. AI disclaimer
 h1("AI-Tool Usage Disclaimer")
-p("In accordance with the course policy on AI-assisted work: AI tools were used for "
-  "debugging and code review of the analysis pipeline&mdash;including diagnosing the "
-  "fold-confounding issue in Section VIII and the pooled-scoring artefact in the no-skill "
-  "baseline&mdash;for suggesting the variance-decomposition approach behind the ceiling, for "
-  "plotting code, and for drafting and copy-editing prose. They were not used to generate, "
-  "alter or fabricate any data or result: every number reported here is computed by the "
-  "accompanying notebook from the public Dryad dataset and reproduces on a rerun with the "
-  "fixed seed. All analytical decisions&mdash;the feature set, exclusion rules, grouping "
-  "strategy, choice of targets and interpretation of findings&mdash;were reviewed and are "
-  "owned by the authors, who are able to explain any part of this work.", indent=False)
+p("In accordance with the course policy on AI-assisted work: AI tools were used for debugging "
+  "and code review&mdash;including diagnosing the fold-confounding issue in Section VIII and "
+  "the pooled-scoring artefact in the no-skill baseline&mdash;for suggesting the "
+  "variance-decomposition approach behind the ceiling, for plotting code, and for "
+  "copy-editing. They were not used to generate, alter or fabricate any data or result: "
+  "every number here is computed by the accompanying notebook and reproduces on a rerun with "
+  "the fixed seed. All analytical decisions are owned by the authors.", indent=False)
 
 # -------- references
 F.append(Paragraph("R<font size=8>EFERENCES</font>",
                    S("rh", fontSize=10, alignment=TA_CENTER, spaceBefore=8, spaceAfter=4)))
 REFS = [
+    # [1]
     'S. C. Frost, W. D. Ristenpart, and J.-X. Guinard, "Effects of brew strength, brew '
-    'yield, and roast on the sensory quality of drip brewed coffee," <i>J. Food Sci.</i>, '
-    'vol. 85, no. 8, pp. 2530&ndash;2543, 2020.',
+    'yield, and roast on the sensory quality of drip brewed coffee," <i>Journal of Food '
+    'Science</i>, vol. 85, no. 8, pp. 2530&ndash;2543, 2020.',
+    # [2]
     'J.-X. Guinard, S. Frost, M. Batali, A. Cotter, L. X. Lim, and W. D. Ristenpart, "A new '
     'Coffee Brewing Control Chart relating sensory properties and consumer liking to brew '
-    'strength, extraction yield, and brew ratio," <i>J. Food Sci.</i>, vol. 88, no. 5, '
-    'pp. 2168&ndash;2177, 2023.',
+    'strength, extraction yield, and brew ratio," <i>Journal of Food Science</i>, vol. 88, '
+    'no. 5, pp. 2168&ndash;2177, 2023.',
+    # [3]
     'M. E. Batali, W. D. Ristenpart, and J.-X. Guinard, "Brew temperature, at fixed brew '
     'strength and extraction, has little impact on the sensory profile of drip brew coffee," '
-    '<i>Sci. Rep.</i>, vol. 10, art. 16450, 2020.',
+    '<i>Scientific Reports</i>, vol. 10, Art. no. 16450, 2020.',
+    # [4]
     'A. R. Cotter, M. E. Batali, W. D. Ristenpart, and J.-X. Guinard, "Consumer preferences '
     'for black coffee are spread over a wide range of brew strengths and extraction yields," '
-    '<i>J. Food Sci.</i>, vol. 86, no. 1, pp. 194&ndash;205, 2021.',
+    '<i>Journal of Food Science</i>, vol. 86, no. 1, pp. 194&ndash;205, 2021.',
+    # [5]
     'M. E. Batali, A. R. Cotter, S. C. Frost, W. D. Ristenpart, and J.-X. Guinard, '
     '"Titratable acidity, perceived sourness, and liking of acidity in drip brewed coffee," '
-    '<i>ACS Food Sci. Technol.</i>, vol. 1, no. 4, pp. 559&ndash;569, 2021.',
+    '<i>ACS Food Science &amp; Technology</i>, vol. 1, no. 4, pp. 559&ndash;569, 2021.',
+    # [6]
     'W. D. Ristenpart, A. R. Cotter, and J.-X. Guinard, "Impact of beverage temperature on '
-    'consumer preferences for black coffee," <i>Sci. Rep.</i>, vol. 12, art. 20621, 2022.',
+    'consumer preferences for black coffee," <i>Scientific Reports</i>, vol. 12, '
+    'Art. no. 20621, 2022.',
+    # [7]
     'G. Ares and S. R. Jaeger, "Check-all-that-apply questions: Influence of attribute order '
-    'on sensory product characterization," <i>Food Qual. Prefer.</i>, vol. 28, no. 1, '
-    'pp. 141&ndash;153, 2013.',
+    'on sensory product characterization," <i>Food Quality and Preference</i>, vol. 28, '
+    'no. 1, pp. 141&ndash;153, 2013.',
+    # [8]
     'M. Gunning, M. P. Serantes Laforgue, J.-X. Guinard, and I. Tagkopoulos, "AI-driven '
-    'prediction of consumer liking of coffee from sensory data," <i>npj Sci. Food</i>, '
+    'prediction of consumer liking of coffee from sensory data," <i>npj Science of Food</i>, '
     'vol. 10, no. 1, 2026.',
-    'L. Breiman, "Random forests," <i>Mach. Learn.</i>, vol. 45, no. 1, pp. 5&ndash;32, 2001.',
-    'F. Pedregosa <i>et al.</i>, "Scikit-learn: Machine learning in Python," <i>J. Mach. '
-    'Learn. Res.</i>, vol. 12, pp. 2825&ndash;2830, 2011.',
+    # [9] the dataset itself - online document form
+    'A. R. Cotter, W. D. Ristenpart, and J.-X. Guinard, "Consumer preference data for black '
+    'coffee," Dryad Digital Repository, 2023. [Online]. Available: '
+    'https://doi.org/10.25338/B8993H. [Accessed: Jul. 29, 2026].',
+    # [10]
+    'D. R. Roberts <i>et al.</i>, "Cross-validation strategies for data with temporal, '
+    'spatial, hierarchical, or phylogenetic structure," <i>Ecography</i>, vol. 40, no. 8, '
+    'pp. 913&ndash;929, 2017.',
+    # [11]
+    'L. Breiman, "Random forests," <i>Machine Learning</i>, vol. 45, no. 1, '
+    'pp. 5&ndash;32, 2001.',
+    # [12]
+    'F. Pedregosa <i>et al.</i>, "Scikit-learn: Machine learning in Python," <i>Journal of '
+    'Machine Learning Research</i>, vol. 12, pp. 2825&ndash;2830, 2011.',
+    # [13]
+    'G. Varoquaux, "Cross-validation failure: Small sample sizes lead to large error bars," '
+    '<i>NeuroImage</i>, vol. 180, pp. 68&ndash;77, 2018.',
+    # [14]
     'C. Strobl, A.-L. Boulesteix, T. Kneib, T. Augustin, and A. Zeileis, "Conditional '
-    'variable importance for random forests," <i>BMC Bioinformatics</i>, vol. 9, art. 307, '
-    '2008.',
-    'A. Cotter, W. D. Ristenpart, and J.-X. Guinard, "Consumer preference data for black '
-    'coffee," Dryad Digital Repository, 2023, doi: 10.25338/B8993H.',
+    'variable importance for random forests," <i>BMC Bioinformatics</i>, vol. 9, '
+    'Art. no. 307, 2008.',
 ]
 for i, r in enumerate(REFS):
     F.append(Paragraph(f"[{i+1}]&nbsp; {r}", st_ref))
