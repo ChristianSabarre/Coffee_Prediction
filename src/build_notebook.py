@@ -662,9 +662,20 @@ manufactures a ranking out of nothing, and the "no-skill" AUC comes out at 0.43 
 0.50, worse than chance, from a model with no inputs. A single global constant avoids the
 artifact.
 
-**Class imbalance.** Prevalences run 16–34 %. We use `class_weight="balanced"` rather than
-resampling: it reweights the loss without inventing or discarding tastings, and with groups
-this small any resampling scheme risks distorting the condition structure.
+**Class imbalance.** Prevalences run 16–34 %, a mild imbalance of at worst 1:5.3. We use
+`class_weight="balanced"` in all three learners rather than resampling.
+
+Why not SMOTE, which is the reflex answer? Two reasons specific to this data:
+
+1. SMOTE synthesises minority examples by interpolating between neighbouring feature
+   vectors. Here that would **invent brews that were never brewed**, and interpolate across
+   the very grouping our validation depends on.
+2. SMOTE's premise is that the minority class sits in an under-sampled region of feature
+   space. In our data **rows with identical features carry opposite labels**, because the
+   same cup elicits "sour" from 55 % of tasters and "not sour" from 45 %. There is nothing
+   to interpolate. This is the same fact that produces the ceiling in Section 5.
+
+Section 6 measures what the class weights actually buy us, which turns out to be very little.
 
 **Thresholds.** ROC-AUC and PR-AUC are threshold-free and are our headline metrics. For F1,
 precision and recall a threshold is required, and 0.5 is arbitrary under imbalance, so we
@@ -688,7 +699,8 @@ def model_space():
                                                 class_weight="balanced_subsample"),
                          {"max_depth": [3, 6], "min_samples_leaf": [20, 60]}),
         "HistGB": (HistGradientBoostingClassifier(random_state=RNG, max_iter=150,
-                                                  early_stopping=False),
+                                                  early_stopping=False,
+                                                  class_weight="balanced"),
                    {"max_depth": [2, 3], "learning_rate": [0.05, 0.1],
                     "min_samples_leaf": [30]}),
     }
@@ -794,6 +806,23 @@ md(r"""
 **The models capture almost all of the available signal.** For sour, bitter, sweet and
 citrus the best model lands within a few points of the ceiling. The remaining headroom is
 small enough to be inside the uncertainty of the ceiling estimate itself.
+
+**Class weighting turned out to be redundant.** All three learners above use balanced class
+weights. To check whether that mattered, we re-ran gradient boosting *without* them under
+identical splits (`src/try_histgb_weighted.py`, results in
+`results/classification.csv` as `HistGB_unweighted`):
+
+| | mean ΔROC-AUC | mean ΔBrier |
+|---|---|---|
+| adding class weights | **+0.0008** | **+0.067 (worse)** |
+
+The ranking did not change for a single descriptor, and calibration got clearly worse: Brier
+went from about 0.14 to 0.24 for the three rarer attributes. The reason is mechanical.
+Class weighting and threshold moving solve the same problem, and we already tune the
+threshold on the training fold, so the weights add nothing. What they *do* is push predicted
+probabilities away from the base rate and toward 0.5, which destroys their reading as
+population rates. That is exactly why Section 7's batch-level regression uses an unweighted
+model instead of reusing these probabilities.
 
 **Model choice barely matters.** Logistic regression, random forest and gradient boosting
 finish within ~0.02 AUC of each other. When three models of very different capacity agree

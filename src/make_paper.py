@@ -193,17 +193,16 @@ p("The dataset originates from a series of UC Davis Coffee Center studies. Frost
   "et al. [4] showed consumer preference is spread across a wide range of strengths and "
   "extraction yields rather than concentrated at one optimum; Guinard et al. [2] "
   "consolidated this into a revised Coffee Brewing Control Chart.", indent=False)
-p("Two studies bear directly on our variables of interest. Batali et al. [3] varied brew "
-  "temperature across 87, 90 and 93&nbsp;&deg;C while holding strength and extraction fixed, "
-  "and found little consequent change in sensory profile; separately, Batali et al. [5] "
-  "reported that titratable acidity tracks perceived sourness more closely than pH does. "
-  "Ristenpart et al. [6] showed that beverage temperature at the moment of drinking shifts "
-  "preference.")
-p("Methodologically, all of the above rely on inferential statistics: analysis of variance, "
-  "correspondence analysis of check-all-that-apply (CATA) counts, and hedonic scaling. CATA "
-  "is a well-established method whose biases have been studied in detail [7]. These "
-  "techniques test whether group means differ; they do not quantify how well an individual "
-  "response can be predicted, nor how much predictable signal exists.")
+p("Two studies bear on our variables of interest. Batali et al. [3] varied brew temperature "
+  "across 87, 90 and 93&nbsp;&deg;C at fixed strength and extraction and found little "
+  "consequent change in sensory profile; Batali et al. [5] reported that titratable acidity "
+  "tracks perceived sourness more closely than pH. Ristenpart et al. [6] showed that beverage "
+  "temperature at the moment of drinking shifts preference.")
+p("Methodologically these rely on inferential statistics: analysis of variance, "
+  "correspondence analysis of check-all-that-apply (CATA) counts, and hedonic scaling, CATA "
+  "being a method whose biases are well studied [7]. Such techniques test whether group means "
+  "differ; they do not quantify how well an individual response can be predicted, nor how "
+  "much predictable signal exists.")
 p("Machine learning has recently been applied to this same dataset: Gunning et al. [8] "
   "predicted consumer liking from sensory attributes, finding just-about-right acidity, "
   "flavour intensity and CATA sweetness to be dominant drivers. Their predictors, however, "
@@ -333,8 +332,13 @@ p("<b>Encoding, scaling, imbalance and outliers.</b> No categorical encoding is 
   "every retained predictor is a continuous instrument reading, the only categorical "
   "columns having been excluded above. Features are standardised for logistic regression and "
   "left raw for tree models, with the scaler fitted inside each training fold only. "
-  "Prevalence ranges from 15.8% to 33.9%; we use class weighting rather than resampling, "
-  "which avoids duplicating or discarding tastings. No outliers are removed: the "
+  "Prevalence ranges from 15.8% to 33.9%, a mild imbalance of at worst 1:5.3, addressed with "
+  "balanced class weights in all three learners plus threshold moving rather than resampling. "
+  "SMOTE and its relatives interpolate between neighbouring feature vectors, which here would "
+  "invent brews that were never brewed and blend across the validation grouping; and their "
+  "premise, that the minority class occupies an under-sampled region of feature space, fails "
+  "when rows with identical features carry opposite labels, as they must when perception "
+  "varies between people. No outliers are removed: the "
   "extreme batches are real brews that were measured and served, and they occupy the ends of "
   "the design space a deployed model most needs to cover.")
 
@@ -356,43 +360,50 @@ p("We correct this two ways: condition-to-fold assignment is randomly permuted s
   "the design space, and metrics are computed on pooled out-of-fold predictions rather than "
   "averaged per fold. Every prediction remains out-of-fold; pooling only changes where the "
   "ranking comparison is made.")
-demo_rows = [["Descriptor", "Ungrouped<br/>(pooled)", "Sorted GKF<br/>(per fold)",
-              "Sorted GKF<br/>(pooled)", "Shuffled GKF<br/>(pooled)"]]
-for t in ["Sour", "Bitter", "Citrus"]:      # the three with real signal
-    d = DEMO[t]
-    demo_rows.append([t, f"{d['naive_kfold_pooled_auc']:.3f}",
-                      f"{d['sorted_groupkfold_perfold_auc']:.3f}",
-                      f"{d['sorted_groupkfold_pooled_auc']:.3f}",
-                      f"{d['shuffled_groupkfold_pooled_auc']:.3f}"])
-table(demo_rows, "TABLE II.&nbsp;&nbsp;E<font size=6>FFECT OF CROSS-VALIDATION DESIGN "
-                 "ON</font> ROC-AUC",
-      [0.62 * inch, 0.68 * inch, 0.7 * inch, 0.66 * inch, 0.72 * inch])
-p("The two middle columns come from identical predictions and differ by 0.12 for sourness. "
-  "The first column is a leakage check: ungrouped validation gives 0.632 against 0.631 for "
-  "the correct grouped estimate, so leakage is not inflating our numbers. The grouping is "
-  "retained regardless, since a higher-capacity model would exploit it.", indent=False)
+d = DEMO["Sour"]
+p(f"The size of the artifact is easy to state. For sourness, one identical set of "
+  f"out-of-fold predictions scores {d['sorted_groupkfold_perfold_auc']:.3f} averaged per "
+  f"fold and {d['sorted_groupkfold_pooled_auc']:.3f} pooled; shuffling the assignment "
+  f"restores the per-fold figure to {d['shuffled_groupkfold_perfold_auc']:.3f}. Bitterness "
+  f"and citrus behave the same way "
+  f"({DEMO['Bitter']['sorted_groupkfold_perfold_auc']:.3f} against "
+  f"{DEMO['Bitter']['sorted_groupkfold_pooled_auc']:.3f}, and "
+  f"{DEMO['Citrus']['sorted_groupkfold_perfold_auc']:.3f} against "
+  f"{DEMO['Citrus']['sorted_groupkfold_pooled_auc']:.3f}). A leakage check runs the other "
+  f"way: ungrouped validation gives {d['naive_kfold_pooled_auc']:.3f} against "
+  f"{d['shuffled_groupkfold_pooled_auc']:.3f} for the correct grouped estimate, so leakage "
+  f"is not inflating our numbers. We retain the grouping regardless, since a "
+  f"higher-capacity model would exploit it.", indent=False)
 h2("B", "The attainable ceiling")
-p("For a condition with true probability <i>p</i> of eliciting a descriptor, an observed rate "
-  "<i>r</i> over <i>n</i> tastings satisfies Var(<i>r</i>) = Var(<i>p</i>) + "
-  "E[<i>p</i>(1&minus;<i>p</i>)/<i>n</i>]. The second term is binomial sampling noise, for "
-  "which <i>r</i>(1&minus;<i>r</i>)/(<i>n</i>&minus;1) is unbiased; subtracting it recovers "
-  "Var(<i>p</i>). Fitting a beta distribution by moments and integrating gives the AUC of an "
-  "oracle that knows every <i>p</i>, an upper bound for <i>any</i> model, since all of "
-  "them must assign one score per brew.", indent=False)
-p("We anchor this at condition level (118 tastings each) rather than batch level (about 20). "
-  "With 20 tasters the binomial noise is as large as the entire between-batch spread and the "
-  "correction becomes unstable; for sweetness it removes the whole signal and returns "
-  "0.500, a bound the fitted models visibly exceed, and an estimator that real models beat "
-  "is not a ceiling. A label permutation test independently checks whether any "
-  "between-condition spread exists.")
+p("Disagreement among consumers judging an identical stimulus is what inter-rater agreement "
+  "statistics measure [12], and it acts here as irreducible label noise, which bounds the "
+  "accuracy attainable by any learner [13]. We recover that bound by correcting for it in "
+  "the classical way [11]. For a condition with true probability <i>p</i> of eliciting a "
+  "descriptor, an observed rate <i>r</i> over <i>n</i> tastings satisfies Var(<i>r</i>) = "
+  "Var(<i>p</i>) + E[<i>p</i>(1&minus;<i>p</i>)/<i>n</i>]. The second term is binomial "
+  "sampling noise, for which <i>r</i>(1&minus;<i>r</i>)/(<i>n</i>&minus;1) is unbiased; "
+  "subtracting it recovers Var(<i>p</i>). Fitting a beta distribution by moments and "
+  "integrating gives the AUC of an oracle that knows every <i>p</i>, an upper bound for "
+  "<i>any</i> model, since all of them must assign one score per brew.", indent=False)
+p("Two caveats follow. The bound comes from 27 conditions, so we report a 95% interval from "
+  "bootstrapping conditions (2,000 resamples), 0.635 [0.601, 0.661] for sourness. And only "
+  "the mean and variance of <i>p</i> are identified, so the beta family is an assumption "
+  "27 conditions cannot verify. We anchor at condition level (118 tastings each) rather than "
+  "batch level (about 20): the same correction per batch gives 0.637 for sourness, within a "
+  "thousandth of the condition figure, but returns 0.500 for sweetness, erasing a signal the "
+  "permutation test says is real, because with 20 tasters the binomial term matches the whole "
+  "between-batch spread. An estimator that collapses on one descriptor is not usable as a "
+  "bound, so we quote the better-resolved level and report both.")
 h2("C", "Models and tuning")
-p("We compare a no-skill reference, L2-regularised logistic regression, a random forest [11] "
-  "and histogram gradient boosting, all in scikit-learn [12]. Hyperparameters are selected by "
+p("We compare a no-skill reference, L2-regularised logistic regression, a random forest [14] "
+  "and histogram gradient boosting, all in scikit-learn [15]. Hyperparameters are selected by "
   "grid search in an inner grouped, shuffled cross-validation nested inside each training "
   "fold, and the whole procedure is repeated over five independent condition-to-fold "
   "assignments. With only 27 groups the choice of split is itself a large source of "
-  "variance [13], so we report mean &plusmn; standard deviation across repeats rather than a "
-  "single figure. Class imbalance is handled by class weighting, and thresholds for F1, "
+  "variance [16], so we report mean &plusmn; standard deviation across repeats. That spread "
+  "describes sensitivity to the split only; it is not the sampling uncertainty of the "
+  "estimate, which we obtain separately by bootstrapping conditions. Class imbalance is "
+  "handled by class weighting, and thresholds for F1, "
   "precision and recall are chosen to maximise F1 on the training fold, then applied "
   "unchanged to the test fold.", indent=False)
 p("The no-skill reference is a single global constant rather than scikit-learn's "
@@ -410,25 +421,60 @@ for t in TARGETS:
                      f"{g(t,'LogReg'):.3f}", f"{g(t,'RandomForest'):.3f}",
                      f"{g(t,'HistGB'):.3f}",
                      f"{CEIL[t]['corrected_oracle_auc']:.3f}", pct])
-table(res_rows, "TABLE III.&nbsp;&nbsp;P<font size=6>OOLED OUT-OF-FOLD</font> ROC-AUC "
+table(res_rows, "TABLE II.&nbsp;&nbsp;P<font size=6>OOLED OUT-OF-FOLD</font> ROC-AUC "
                 "<font size=6>AGAINST THE ATTAINABLE CEILING</font>",
       [0.62 * inch, 0.36 * inch, 0.48 * inch, 0.42 * inch, 0.48 * inch, 0.46 * inch,
        0.46 * inch])
 p("<b>The models capture nearly all available signal.</b> For sour, bitter, sweet and citrus "
-  "the best model lands within 0.01 AUC of the ceiling, recovering 89&ndash;96% of the "
-  "attainable signal. Judged in isolation an AUC of 0.630 looks unimpressive; judged against "
-  "a ceiling of 0.635 it is close to everything the data permit, which changes the "
-  "engineering conclusion entirely: effort spent on better models would be wasted, effort "
-  "spent on features describing the drinker would not.", indent=False)
-p("Sweetness recovers slightly more than 100%, which is not physically possible and instead "
-  "reflects estimation error in the ceiling: the correction is a point estimate, so a model "
-  "landing 0.005 above it matches the bound rather than beating it.")
-p("<b>Model capacity is irrelevant here.</b> All three learners finish within about 0.02 AUC "
-  "of one another, and the linear model is marginally best throughout. When three models of "
-  "very different flexibility agree this closely, the constraint is the information content "
-  "of the features, not the capacity of the learner, a negative result about model "
-  "complexity: the random forest proposed in our plan buys nothing over a regularised linear "
-  "baseline.")
+  "the best model lands within 0.01 AUC of the ceiling. For sourness that is 96% of the "
+  "attainable signal with a bootstrap interval of [90%, 102%]; the other three are consistent "
+  "with near-ceiling performance but far less precisely determined, bitterness spanning "
+  "[74%, 103%] and citrus [56%, 136%]. Judged in isolation an AUC of 0.630 looks "
+  "unimpressive; judged against a ceiling of 0.635 it is close to everything the data permit, "
+  "which changes the engineering conclusion: effort spent on better models would be wasted, "
+  "effort spent on features describing the drinker would not. Intervals that span 100%, and a "
+  "sweetness point estimate slightly above it, are what dividing one noisy estimate by "
+  "another produces; they indicate consistency with the bound, not violation of it.",
+  indent=False)
+p("<b>Class weighting is redundant once the threshold is tuned.</b> Re-running gradient "
+  "boosting without weights under identical splits moved mean ROC-AUC by 0.0008 and changed "
+  "no ranking, but worsened the Brier score for all five descriptors, from 0.14 to 0.24 for "
+  "the rarer three. Weighting and threshold moving address the same problem, and we already "
+  "tune the threshold on the training fold, so the weights add nothing while pushing "
+  "probabilities toward 0.5 and away from the base rate. They buy balanced recall at the cost "
+  "of probabilities that no longer read as population rates, which is why Section IX-B uses "
+  "an unweighted model.")
+p("<b>The three learners are indistinguishable, and we claim no ordering.</b> They finish "
+  "within about 0.02 AUC of one another. Bootstrapping conditions, the logistic regression "
+  "advantage over the random forest is not significant for any descriptor (sourness +0.006, "
+  "<i>p</i> = 0.05; the other four, 0.09 &le; <i>p</i> &le; 0.75). The defensible statement "
+  "is not that the linear model wins but that the three cannot be separated, which is itself "
+  "the finding: when models of very different flexibility perform alike, the constraint is "
+  "the information content of the features rather than the capacity of the learner, and the "
+  "random forest proposed in our plan buys nothing over a regularised linear baseline.")
+h2("A", "Confusion matrices and threshold-dependent metrics")
+cm = pd.read_csv("results/confusion.csv")
+cm = cm[(cm.model == "LogReg") & (cm.operating_point == "0.50")].set_index("target")
+cm_rows = [["Descriptor", "TN", "FP", "FN", "TP", "Acc.", "No-inf.<br/>Acc.",
+            "Bal.<br/>Acc.", "Prec.", "Rec.", "F1"]]
+for t in TARGETS:
+    r = cm.loc[t]
+    cm_rows.append([t, f"{int(r.TN)}", f"{int(r.FP)}", f"{int(r.FN)}", f"{int(r.TP)}",
+                    f"{r.accuracy:.3f}", f"{r.baseline_accuracy:.3f}",
+                    f"{r.balanced_accuracy:.3f}", f"{r.precision:.3f}",
+                    f"{r.recall:.3f}", f"{r.f1:.3f}"])
+table(cm_rows, "TABLE III.&nbsp;&nbsp;C<font size=6>ONFUSION MATRIX AND METRICS, LOGISTIC "
+               "REGRESSION AT THRESHOLD</font> 0.5",
+      [0.58 * inch, 0.29 * inch, 0.29 * inch, 0.29 * inch, 0.29 * inch, 0.32 * inch,
+       0.38 * inch, 0.32 * inch, 0.32 * inch, 0.31 * inch, 0.29 * inch])
+p("<b>Accuracy falls below the no-information rate for every descriptor</b>, which is the "
+  "clearest demonstration of why it cannot be the headline metric here. Because negatives "
+  "outnumber positives, a model that pursues the minority class trades many true negatives "
+  "for a few true positives, and accuracy counts both equally. The accuracy-maximising "
+  "classifier for fruit is the constant &ldquo;not fruit&rdquo;, scoring 0.842 and useless; "
+  "ours scores 0.529 precisely because it is not doing that. Balanced accuracy tells the same "
+  "story as ROC-AUC, 0.601 for sourness against 0.505 for fruit. We therefore report accuracy "
+  "always beside the no-information rate.", indent=False)
 p("<b>Fruit is a negative result.</b> Its between-condition spread is statistically "
   "indistinguishable from random assignment "
   f"(permutation p&nbsp;=&nbsp;{CEIL['Fruit']['permutation_p']:.2f}), and every model sits "
@@ -444,7 +490,7 @@ table(fam_rows, "TABLE IV.&nbsp;&nbsp;P<font size=6>ERMUTATION IMPORTANCE BY FAM
                 "(&Delta;AUC &times; 10</font><super>&minus;3</super><font size=6>)</font>",
       [0.64 * inch, 0.7 * inch, 0.6 * inch, 0.52 * inch, 0.48 * inch])
 p("<b>Acidity beats temperature; strength beats both.</b> Permutation importance is known to "
-  "be unreliable when predictors are correlated [14], and ours are: the three "
+  "be unreliable when predictors are correlated [17], and ours are: the three "
   "temperature readings move together, and dose tracks TDS. Permuting a single column lets "
   "its correlated partners compensate, making everything appear unimportant. We therefore "
   "permute whole families at once, which asks the question of interest: if all temperature "
@@ -463,7 +509,7 @@ p("This corroborates Batali et al. [3] by a different route: their conclusion ca
   "licenses no claim that temperature is irrelevant in general, only that within "
   "87&ndash;93&nbsp;&deg;C at controlled strength and extraction it adds no predictive "
   "information about these descriptors.")
-h2("A", "The question a business would actually ask")
+h2("B", "The question a business would actually ask")
 p("No caf&eacute; needs to know whether one customer will call a cup sour; it needs to know "
   "what fraction will. Aggregating to the 162 batches and predicting that proportion under "
   "leave-one-condition-out validation averages away much of the binomial noise. Ridge "
@@ -477,7 +523,7 @@ p("No caf&eacute; needs to know whether one customer will call a cup sour; it ne
   "moderate predictor: adequate for <i>ranking</i> recipes by expected sourness, inadequate "
   "for quoting an exact consumer percentage. Ridge again matches or beats the random forest "
   "throughout.", indent=False)
-h2("B", "Limitations")
+h2("C", "Limitations")
 p("The experiment covers one medium-roast washed Honduran coffee, one drip brewer and a "
   "predominantly college-age Californian panel; nothing here should be assumed to transfer "
   "to espresso, other origins or other populations. Twenty-seven groups is few for "
@@ -561,15 +607,25 @@ REFS = [
     'spatial, hierarchical, or phylogenetic structure," <i>Ecography</i>, vol. 40, no. 8, '
     'pp. 913&ndash;929, 2017.',
     # [11]
+    'C. Spearman, "The proof and measurement of association between two things," '
+    '<i>The American Journal of Psychology</i>, vol. 15, no. 1, pp. 72&ndash;101, 1904.',
+    # [12]
+    'J. L. Fleiss, "Measuring nominal scale agreement among many raters," '
+    '<i>Psychological Bulletin</i>, vol. 76, no. 5, pp. 378&ndash;382, 1971.',
+    # [13]
+    'B. Fr&eacute;nay and M. Verleysen, "Classification in the presence of label noise: '
+    'A survey," <i>IEEE Transactions on Neural Networks and Learning Systems</i>, '
+    'vol. 25, no. 5, pp. 845&ndash;869, 2014.',
+    # [14]
     'L. Breiman, "Random forests," <i>Machine Learning</i>, vol. 45, no. 1, '
     'pp. 5&ndash;32, 2001.',
-    # [12]
+    # [15]
     'F. Pedregosa <i>et al.</i>, "Scikit-learn: Machine learning in Python," <i>Journal of '
     'Machine Learning Research</i>, vol. 12, pp. 2825&ndash;2830, 2011.',
-    # [13]
+    # [16]
     'G. Varoquaux, "Cross-validation failure: Small sample sizes lead to large error bars," '
     '<i>NeuroImage</i>, vol. 180, pp. 68&ndash;77, 2018.',
-    # [14]
+    # [17]
     'C. Strobl, A.-L. Boulesteix, T. Kneib, T. Augustin, and A. Zeileis, "Conditional '
     'variable importance for random forests," <i>BMC Bioinformatics</i>, vol. 9, '
     'Art. no. 307, 2008.',
