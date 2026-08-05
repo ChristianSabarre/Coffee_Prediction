@@ -7,6 +7,7 @@ Rendered at true size (36 x 24 in) so it prints without rescaling.
 """
 import json
 import os
+import re
 
 import pandas as pd
 from reportlab.lib import colors
@@ -84,8 +85,21 @@ def _emit(flowables):
         F.extend(flowables)
 
 
+def _clean(t):
+    """Tidy whitespace: no stray space before punctuation, no doubled spaces.
+
+    The source strings are concatenated across lines, so a line break next to
+    punctuation can otherwise leave " ," or "  :" in the rendered text.
+    """
+    t = re.sub(r"\s+", " ", t)
+    t = re.sub(r"\s+([,;:.!?])", r"\1", t)
+    t = re.sub(r"\(\s+", "(", t)
+    t = re.sub(r"\s+\)", ")", t)
+    return t.strip()
+
+
 def para(t):
-    _emit([Paragraph(t, st_b), Spacer(1, 12)])
+    _emit([Paragraph(_clean(t), st_b), Spacer(1, 12)])
 
 
 def bullets(items):
@@ -141,7 +155,7 @@ def statbar(items):
 # ============================================================ COLUMN 1
 head("The problem")
 para("Sensory panels are the only reliable way to learn how a brewing decision will taste "
-     "&mdash; and they are slow, costly, and out of reach for most independent roasters and "
+     ",  and they are slow, costly, and out of reach for most independent roasters and "
      "caf&eacute;s. <b>Can instrument readings stand in for one?</b> We predict what "
      "consumers taste from measurements a caf&eacute; can take in under a minute: TDS, "
      "extraction, pH, titratable acidity, temperature, dose and grind.")
@@ -150,11 +164,11 @@ para("And the question underneath it: <b>does acidity or brew temperature matter
      "it predictively, with every variable competing at once.")
 
 head("The data")
-para("<b>Consumer preference data for black coffee</b> &mdash; UC Davis Coffee Center, "
+para("<b>Consumer preference data for black coffee</b> ,  UC Davis Coffee Center, "
      "Dryad, CC0. A 3&times;3&times;3 factorial: 3 brew temperatures &times; 3 strengths "
      "&times; 3 extraction yields.")
 statbar([("3,186", "tastings"), ("118", "consumers"), ("27", "conditions")])
-para("<b>The design is bigger than it looks.</b> Nominally 27 predictor vectors &mdash; "
+para("<b>The design is bigger than it looks.</b> Nominally 27 predictor vectors ,  "
      "which would be a weak basis for learning. But each condition was brewed <b>six "
      "separate times</b> across 18 sessions, and a drip brewer never repeats itself "
      "exactly. That yields <b>162 distinct measured predictor vectors</b>. The six batches "
@@ -170,12 +184,12 @@ para("Chemistry shifts the <b>proportion</b> of consumers reporting an attribute
 
 # ============================================================ COLUMN 2
 head("A trap in the splitter")
-para("Grouping by brew condition is essential &mdash; 118 people taste each brew. But "
+para("Grouping by brew condition is essential :  118 people taste each brew. But "
      "<font face='Courier'>GroupKFold</font> assigns groups in <b>sorted label order</b>. "
      "Our labels encode temperature first, so every fold received the three temperature "
      "variants of one (TDS, extraction) cell.")
 para("Inside such a fold, strength and extraction are <b>constant</b> and only temperature "
-     "varies &mdash; the one variable with no signal. Per-fold AUC collapses to 0.5 by "
+     "varies ,  the one variable with no signal. Per-fold AUC collapses to 0.5 by "
      "construction, no matter how good the model is.")
 demo = [["", "per fold", "pooled"],
         ["Sorted GroupKFold",
@@ -191,7 +205,7 @@ para("<b>Identical predictions, scored two ways</b> (Sour). The 0.12 gap is pure
 
 head("How well could anything do?")
 para("Our features describe the cup, never the drinker. Two people disagree about the same "
-     "coffee, so even a perfect model is wrong constantly &mdash; a hard ceiling, without "
+     "coffee, so even a perfect model is wrong constantly ,  a hard ceiling, without "
      "which an AUC of 0.63 is uninterpretable. For a condition with true probability "
      "<i>p</i> over <i>n</i> tastings:")
 F.append(Paragraph("Var(<i>r</i>) &nbsp;=&nbsp; Var(<i>p</i>) &nbsp;+&nbsp; "
@@ -210,21 +224,21 @@ fig("figures/fig7_model_comparison.png",
 rows = [["", "best AUC", "ceiling", "% of signal"]]
 for t in TARGETS:
     s = SKILL[t]
-    pct = "&mdash;" if CEIL[t]["corrected_oracle_auc"] <= 0.5005 else \
+    pct = "n/a" if CEIL[t]["corrected_oracle_auc"] <= 0.5005 else \
         f"<b>{100*s['skill_fraction']:.0f}%</b>"
     rows.append([t, f"{s['best_auc']:.3f}", f"{CEIL[t]['corrected_oracle_auc']:.3f}", pct])
 table(rows, [COL_W * 0.26, COL_W * 0.24, COL_W * 0.22, COL_W * 0.26])
-para("<b>The models capture nearly all the available signal</b> &mdash; the limit is consumer "
+para("<b>The models capture nearly all the available signal</b> :  the limit is consumer "
      "disagreement, not the model. All three learners finish within 0.02 AUC of each other, "
      "so extra capacity buys nothing. <b>Fruit is a negative result:</b> its spread is "
-     f"indistinguishable from random (p = {CEIL['Fruit']['permutation_p']:.2f}) &mdash; a "
+     f"indistinguishable from random (p = {CEIL['Fruit']['permutation_p']:.2f}) :  a "
      f"pipeline finding nothing is evidence it works.")
 
 head("Acidity or temperature?")
 fig("figures/fig8_family_importance.png",
     "Families permuted together, so collinear substitutes cannot mask an effect.")
 para("<b>Strength and extraction dominate. Acidity contributes. Temperature contributes "
-     "nothing</b> &mdash; it hovers at zero and sometimes goes negative. An ANOVA result, "
+     "nothing</b> :  it hovers at zero and sometimes goes negative. An ANOVA result, "
      "confirmed predictively.")
 
 head("What it is good for")
@@ -236,7 +250,7 @@ para("A caf&eacute; asks not whether <i>one</i> customer will call a cup sour, b
      f"({100*RATE['Bitter|Ridge']['mae']:.1f} pp).")
 para("A <b>moderate</b> predictor: enough to <i>rank</i> recipes by expected sourness, not to "
      "quote an exact percentage. <b>Deployment:</b> a screening layer in caf&eacute; QC "
-     "&mdash; log the measurements, rank recipes in software, reserve panels for the "
+     ":  log the measurements, rank recipes in software, reserve panels for the "
      "shortlist. Always a population rate, never a verdict on one cup.")
 
 head("Takeaways")

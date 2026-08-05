@@ -24,15 +24,15 @@ MACHINE_BTIS1_20253 – 2
 
 ### What this notebook does
 
-Given a cup of drip coffee described only by numbers an instrument can measure — brew
+Given a cup of drip coffee described only by numbers an instrument can measure (brew
 temperature, pH, titratable acidity, total dissolved solids, percent extraction, dose,
-grind — how much can we say about what a person will *taste*?
+grind), how much can we say about what a person will *taste*?
 
 We treat five check-all-that-apply (CATA) descriptors as separate binary targets
 (**sour, bitter, sweet, fruit, citrus**) and ask two questions:
 
 1. Can brew chemistry predict which descriptors a consumer will report?
-2. Which matters more — **acidity** or **temperature**?
+2. Which matters more: **acidity** or **temperature**?
 
 The second question is the interesting one. UC Davis found that brew temperature, held
 at fixed strength and extraction, has surprisingly little sensory effect. That was
@@ -42,7 +42,7 @@ every measurement at once and see which ones it actually leans on.
 ### The result, up front
 
 Brew chemistry carries a real but **small** signal about individual taste perception, and
-our models extract essentially all of it. The binding constraint is not the model — it is
+our models extract essentially all of it. The binding constraint is not the model: it is
 that 118 people disagree about the same cup. We quantify that limit explicitly and show
 the models sit right against it.
 
@@ -59,7 +59,7 @@ jupyter lab Coffee_Taste_Prediction.ipynb   # Kernel > Restart & Run All
 
 Runs top to bottom. Sections 6 and 8 do nested cross-validation repeated five times over
 three model families; on the laptop this was developed on that took about an hour, so allow
-that much. Everything before Section 6 completes in seconds. `data/cotter_dataset.csv` must be present — see `README.md` for the
+that much. Everything before Section 6 completes in seconds. `data/cotter_dataset.csv` must be present: see `README.md` for the
 source.
 """)
 
@@ -121,7 +121,7 @@ import sklearn; print("scikit-learn", sklearn.__version__)
 md(r"""
 ## 1. The data
 
-**Consumer preference data for black coffee** — Cotter, Ristenpart & Guinard, UC Davis
+**Consumer preference data for black coffee**, Cotter, Ristenpart & Guinard, UC Davis
 Coffee Center, published on Dryad 16 Jan 2023, DOI
 [10.25338/B8993H](https://doi.org/10.25338/B8993H), CC0 public domain.
 
@@ -159,10 +159,10 @@ print(miss[miss > 0].to_string() if (miss > 0).any() else "  none")
 """)
 
 md(r"""
-**Decision — the one gap in the data.**
+**Decision: the one gap in the data.**
 
 Our proposal stated the dataset has no missing values. It does not: `Titration pH` has 84
-missing entries (2.6 %). The dataset README explains why — a few titration endpoints were
+missing entries (2.6 %). The dataset README explains why: a few titration endpoints were
 never written down, and in every case the value was close to the 8.2 target.
 
 This costs us nothing, because `Titration pH` is a *process check* on the titration
@@ -179,7 +179,7 @@ This is the single most important thing we found in the data, and it changes whe
 project is viable at all.
 
 At face value the design has 27 conditions, so the 3,186 rows contain only 27 distinct
-predictor vectors — 118 identical copies of each. A model fed 27 distinct inputs is not
+predictor vectors, 118 identical copies of each. A model fed 27 distinct inputs is not
 really learning from 3,186 examples, and no amount of cross-validation would hide that.
 
 But the 27 conditions were not brewed once. They were brewed repeatedly across 18 tasting
@@ -215,14 +215,14 @@ md(r"""
 Those six rows are supposedly the *same coffee*. Their measured TDS ranges 1.38–1.69 %,
 extraction 21.9–26.7 %, brew temperature 78.0–79.4 °C.
 
-So the real design is **162 distinct measured predictor vectors** — 27 conditions × 6
-batches — not 27. Batch-to-batch drift is not noise to be averaged away; it is extra,
+So the real design is **162 distinct measured predictor vectors**, 27 conditions × 6
+batches, not 27. Batch-to-batch drift is not noise to be averaged away; it is extra,
 genuinely informative variation in exactly the variables we want to model, and it is what
 makes this a real learning problem.
 
 **Decision.** We keep every tasting as its own row and model at the individual level, but
 we group by *target condition* for validation (Section 4). Grouping by batch would let the
-model train on five batches of a condition and be tested on the sixth — near-duplicates,
+model train on five batches of a condition and be tested on the sixth: near-duplicates,
 and an optimistic estimate.
 """)
 
@@ -249,13 +249,13 @@ prev.round(2).to_frame("prevalence %").T
 """)
 
 md(r"""
-**Decision — why these five descriptors.**
+**Decision: why these five descriptors.**
 
 *Roasted* (45 %) and *Nutty* (29 %) are more common than some of our targets, so why not
 model them? Because the five we chose are the ones brewing chemistry has a mechanistic
 route to. Sour and citrus track titratable acidity; bitter tracks extraction of bitter
 compounds; sweet is the perceptual counterweight to both. Roasted and nutty are properties
-of *the bean and its roast*, which are constant here — one Honduran coffee at one roast
+of *the bean and its roast*, which are constant here: one Honduran coffee at one roast
 level. There is no variation left for a model to find, so predicting them would be a
 category error rather than a hard problem.
 
@@ -277,10 +277,10 @@ df[FEATURES].describe().T.round(3)
 """)
 
 md(r"""
-**Feature engineering — titratable acidity.** The dataset stores a burette reading before
+**Feature engineering: titratable acidity.** The dataset stores a burette reading before
 and after titration. The chemically meaningful quantity is the difference: how much base it
 took to neutralise the coffee. We derive `TA = Final NaOH − Initial NaOH` and confirm it
-reproduces the dataset's own `Volume` column to floating-point precision — a free
+reproduces the dataset's own `Volume` column to floating-point precision, a free
 correctness check on our understanding of the protocol.
 
 pH and TA are *not* redundant. pH measures the strength of the acid present; TA measures
@@ -302,14 +302,14 @@ plt.show()
 md(r"""
 **What the correlation structure means for modelling.**
 
-`Dose` and `TDS` are strongly related, as they must be — more grounds in, more dissolved
+`Dose` and `TDS` are strongly related, as they must be: more grounds in, more dissolved
 solids out. `Brew Mass` moves inversely with dose. The three temperature readings
 (`Brew`, `Pour`, `90Sec`) travel together.
 
 This is collinearity, and it has one concrete consequence we have to respect: **we cannot
 interpret individual coefficients or per-feature importances as causal effects.** If two
 features carry the same information, a tree will split on whichever it happens to reach
-first, and permuting one alone leaves the other to compensate — so both look unimportant.
+first, and permuting one alone leaves the other to compensate, so both look unimportant.
 
 That is precisely why Section 8 permutes *families of features together* rather than one
 at a time. Permuting all three temperature columns at once asks a question collinearity
@@ -335,7 +335,7 @@ plt.tight_layout(); plt.show()
 md(r"""
 The answer to the research question is already legible here, before any model is fitted.
 Strength and acidity line up with perceived sourness and bitterness at r ≈ 0.55–0.60.
-Brew temperature is flat — the cloud has no tilt.
+Brew temperature is flat: the cloud has no tilt.
 
 Note the y-axis: even the strongest relationship spans roughly 20 % to 60 % of consumers
 reporting the attribute. Chemistry shifts the *proportion* of people who taste sourness.
@@ -362,7 +362,7 @@ md(r"""
 Put these two panels side by side and the whole difficulty of the task is visible.
 
 Some consumers call almost every cup sour; others never do. That spread is enormous, and
-**no brew-level model can address any of it** — our features do not know who is drinking.
+**no brew-level model can address any of it**: our features do not know who is drinking.
 The right-hand panel is the entire budget available to us. Section 5 converts that budget
 into a hard number.
 """)
@@ -394,7 +394,7 @@ Two principal components hold about 64 % of the variance in the predictors, and 
 separate cleanly by meaning: **PC1 is a strength/extraction axis, PC2 is a temperature
 axis.** Perceived sourness varies along PC1 and is essentially constant along PC2.
 
-The variation that temperature creates in brew chemistry is real and measurable — it is
+The variation that temperature creates in brew chemistry is real and measurable: it is
 just close to orthogonal to the variation that changes how the coffee tastes.
 """)
 
@@ -405,7 +405,7 @@ md(r"""
 ### What we exclude, and why
 
 `Temp.x`, `TDS.x`, `PE.x` are the Low/Medium/High **design labels**. They are excluded.
-They are not measurements — they are the experimenter's intent — and they encode the
+They are not measurements: they are the experimenter's intent, and they encode the
 factorial cell directly. Including them would let the model recover which of the 27 cells
 a cup came from and look up that cell's average response, which is memorising the
 experiment rather than learning chemistry. It would also be unusable in practice: a cafe
@@ -418,8 +418,8 @@ equipment-specific to one Curtis brewer.
 which we keep.
 
 `Judge`, `Cluster`, `Week`, `Session Number`, `Position` are excluded. A model that knows
-*who is tasting* would predict much better — Section 2 showed consumer identity dominates
-— but it would answer a different question. We are asking what the **cup** determines, not
+*who is tasting* would predict much better (Section 2 showed consumer identity dominates
+), but it would answer a different question. We are asking what the **cup** determines, not
 what the person does.
 
 `Liking`, `Purchase.intent` and the JAR ratings are excluded: they are consumer responses
@@ -451,8 +451,8 @@ for k, v in FAMILY.items():
 md(r"""
 ### Outliers
 
-We do not remove any. Scanning the batch table, the extreme points — a 2.29 % TDS batch, a
-36.6 % extraction batch — are real brews that the experimenters measured and served, and
+We do not remove any. Scanning the batch table, the extreme points (a 2.29 % TDS batch, a
+36.6 % extraction batch) are real brews that the experimenters measured and served, and
 consumers rated them. They are the informative ends of the design space, not recording
 errors. Trimming them would narrow exactly the range a deployed model most needs to handle.
 """)
@@ -476,7 +476,7 @@ the train/test boundary.
 labels are strings like `87-1.5-24`, so sorting them orders by temperature *last*. The
 result is that each fold receives the three temperature variants of a single (TDS, PE) cell.
 
-Inside such a fold, strength and extraction are constant and only temperature varies — and
+Inside such a fold, strength and extraction are constant and only temperature varies, and
 temperature is the one variable with no signal. Per-fold AUC then measures the model's
 ability to rank cups using the only information that does not help, and collapses to 0.5
 no matter how good the model is.
@@ -491,7 +491,7 @@ Two fixes, and we apply both:
 ### 4.3 Uncertainty
 
 Each repeat is a fresh random assignment of conditions to folds. We report mean ± SD over
-`REPEATS` assignments — genuine sensitivity to the split, which is the dominant source of
+`REPEATS` assignments, genuine sensitivity to the split, which is the dominant source of
 variability with only 27 groups.
 """)
 
@@ -549,14 +549,14 @@ cv_demo
 md(r"""
 **Read the Sour row across.** The middle two columns are computed from *the very same
 out-of-fold predictions*. Scored per fold: 0.505. Scored pooled: 0.626. The 0.12 gap is
-pure fold-composition artifact — a model that looks worthless under one accounting is
+pure fold-composition artifact: a model that looks worthless under one accounting is
 perfectly respectable under the other.
 
 Shuffling the assignment repairs the per-fold estimate (0.61), confirming the diagnosis: it
 was never the model, it was the folds.
 
 The first column is the leakage check. Ungrouped K-fold gives 0.632 against 0.631 for the
-proper grouped estimate — nearly identical. Leakage is **not** materially inflating results
+proper grouped estimate, nearly identical. Leakage is **not** materially inflating results
 here, which is worth stating plainly: the honest split does not flatter us, and it did not
 need to. With a higher-capacity model the gap would be wider, so the grouping stays.
 """)
@@ -566,7 +566,7 @@ md(r"""
 ## 5. How well *could* any model do?
 
 Our features describe the cup. They cannot describe the drinker. So even a perfect model
-— one that somehow knew each brew's true probability of being called sour — would still be
+ (one that somehow knew each brew's true probability of being called sour) would still be
 wrong constantly, because two people drinking the same cup disagree.
 
 That defines a ceiling, and comparing against it is the difference between "AUC 0.63,
@@ -580,7 +580,7 @@ over $n$ tastings has
 $$\operatorname{Var}(r) \;=\; \operatorname{Var}(p) \;+\; \mathbb{E}\!\left[\tfrac{p(1-p)}{n}\right]$$
 
 The second term is coin-flip noise from finite tasters, and $r(1-r)/(n-1)$ is an unbiased
-estimate of it. Subtracting recovers $\operatorname{Var}(p)$ — the *real* spread of brew
+estimate of it. Subtracting recovers $\operatorname{Var}(p)$, the *real* spread of brew
 quality. Feeding that through a method-of-moments Beta gives the AUC of an oracle that
 knows every $p$ exactly:
 
@@ -588,7 +588,7 @@ $$\mathrm{AUC}^{*} \;=\; \frac{\mathbb{E}\big[p_1(1-p_0)\,\mathbb{1}(p_1 > p_0)\
 
 **Why conditions and not batches.** We anchor this at the condition level (118 tastings
 each), not the batch level (~20 each). With 20 tasters the binomial noise is as large as
-the entire between-batch spread, and the subtraction becomes unstable — for Sweet it removes
+the entire between-batch spread, and the subtraction becomes unstable: for Sweet it removes
 the whole signal and returns a ceiling of 0.50, which the fitted models then visibly exceed.
 An estimator that a real model beats is not a ceiling. Condition rates are about six times
 better resolved and behave sensibly.
@@ -639,7 +639,7 @@ is mostly not a function of the cup.
 from what random shuffling produces (p ≈ 0.29), and once binomial noise is removed almost
 nothing is left. There is no brew-level fruit signal in this experiment to find. We keep
 Fruit in every table below so the reader can see a model correctly failing to find something
-that is not there — that is a useful control, not a wasted column.
+that is not there; that is a useful control, not a wasted column.
 """)
 
 # ---------------------------------------------------------------- models
@@ -659,7 +659,7 @@ Four entries, deliberately spanning a range of capacity:
 Under pooled scoring, `DummyClassifier` is subtly wrong. It predicts each *fold's own*
 training prevalence, so its output differs slightly between folds. Pooling those constants
 manufactures a ranking out of nothing, and the "no-skill" AUC comes out at 0.43 rather than
-0.50 — worse than chance, from a model with no inputs. A single global constant avoids the
+0.50, worse than chance, from a model with no inputs. A single global constant avoids the
 artifact.
 
 **Class imbalance.** Prevalences run 16–34 %. We use `class_weight="balanced"` rather than
@@ -667,7 +667,7 @@ resampling: it reweights the loss without inventing or discarding tastings, and 
 this small any resampling scheme risks distorting the condition structure.
 
 **Thresholds.** ROC-AUC and PR-AUC are threshold-free and are our headline metrics. For F1,
-precision and recall a threshold is required, and 0.5 is arbitrary under imbalance — so we
+precision and recall a threshold is required, and 0.5 is arbitrary under imbalance, so we
 select the F1-maximising threshold **on the training fold** and apply it to the test fold.
 Tuning it on test data would be leakage.
 
@@ -798,7 +798,7 @@ small enough to be inside the uncertainty of the ceiling estimate itself.
 **Model choice barely matters.** Logistic regression, random forest and gradient boosting
 finish within ~0.02 AUC of each other. When three models of very different capacity agree
 this closely, the limit is the information in the features, not the flexibility of the
-learner — and a linear response surface is evidently adequate. This is a negative result
+learner, and a linear response surface is evidently adequate. This is a negative result
 about model complexity that is worth stating: the random forest's extra capacity buys
 nothing here.
 
@@ -815,7 +815,7 @@ md(r"""
 ## 7. The question a business would actually ask
 
 No cafe wants to know whether *one* customer will call a cup sour. They want to know **what
-fraction of customers will** — that is what a recipe decision hinges on.
+fraction of customers will**: that is what a recipe decision hinges on.
 
 So we reframe: aggregate to the 162 batches and predict the *proportion* of tasters
 reporting each descriptor. Same features, same grouping discipline
@@ -867,12 +867,12 @@ plt.show()
 md(r"""
 This is the deployable result, and it deserves to be described precisely rather than
 generously. Ridge explains about 41% of the between-batch variance in the sourness rate and
-28% for bitterness, with mean absolute errors near 9 percentage points — from measurements a
+28% for bitterness, with mean absolute errors near 9 percentage points, from measurements a
 cafe can take in under a minute. That is a **moderate** predictor, not a precise one: enough
 to *rank* candidate recipes by expected sourness, not enough to quote an exact consumer
 percentage.
 
-Note that ridge matches or beats the random forest here too — with 162 batches and 10
+Note that ridge matches or beats the random forest here too: with 162 batches and 10
 features, the extra capacity mostly buys variance.
 
 Sweet, fruit and citrus stay weak, consistently with Section 5. The honest summary is that
@@ -888,7 +888,7 @@ The central question. We use permutation importance measured against the **poole
 out-of-fold AUC**: shuffle a feature among the held-out cups, re-score, and record how much
 the ranking degrades.
 
-**Families are permuted together.** Section 2 showed the predictors are collinear — the
+**Families are permuted together.** Section 2 showed the predictors are collinear: the
 three temperature readings move as one, dose tracks TDS. Permuting a single column lets its
 correlated partners silently stand in for it, so everything looks unimportant. Permuting a
 whole family at once asks the question we care about: *if all temperature information were
@@ -969,7 +969,7 @@ The ordering is identical for every descriptor that has signal at all: strength 
 extraction first, recipe and dose second, acidity third, temperature last. For sourness,
 permuting strength and extraction costs roughly six times as much AUC as permuting all three
 temperature readings together; for bitterness the temperature family costs essentially
-nothing, and for sweetness it is negative — the signature of a variable the model would be
+nothing, and for sweetness it is negative, the signature of a variable the model would be
 better off ignoring. Acidity contributes consistently, and always more than temperature,
 which is the direct answer to the question we set out to ask.
 
@@ -980,7 +980,7 @@ which ones it relies on. Two different methodologies, same conclusion.
 
 **A caveat we should not skip.** The design varies brew temperature over 87–93 °C set
 points, which reached the cup as 77.6–86.7 °C. Nothing here licenses the claim that
-temperature is irrelevant *in general* — only that within this range, at controlled strength
+temperature is irrelevant *in general*, only that within this range, at controlled strength
 and extraction, it carries no additional predictive information about these five descriptors.
 """)
 
@@ -999,7 +999,7 @@ md(r"""
    predictive test agrees with the published ANOVA result.
 4. **Aggregated to batch level the task becomes moderately practical.** Ridge predicts the
    *fraction* of consumers reporting sourness at R² ≈ 0.41 (≈9 pp mean absolute error) and
-   bitterness at R² ≈ 0.28 — enough to rank recipes, not to quote exact percentages.
+   bitterness at R² ≈ 0.28, enough to rank recipes, not to quote exact percentages.
 5. **Fruit has no recoverable brew-level signal** (permutation p ≈ 0.27). Reported as a
    negative result.
 6. Methodologically: with a balanced factorial design, `GroupKFold`'s deterministic
@@ -1009,7 +1009,7 @@ md(r"""
 **Where this could sit in a real system**
 
 As a screening layer in a roastery or cafe QC workflow. A brewer logs TDS, extraction, pH
-and titratable acidity — measurements already taken for quality control — and the model
+and titratable acidity (measurements already taken for quality control), and the model
 returns expected consumer response rates: *this recipe reads as sour to roughly 55 % of
 drinkers, bitter to 40 %*. Recipes can then be swept cheaply in software, with expensive
 human sensory panels reserved for validating the shortlist. The correct output is a
@@ -1025,7 +1025,7 @@ be assumed to transfer to espresso, other origins, other roast levels, or other 
 
 **Future work**
 
-Add consumer covariates — the cluster segmentation in this dataset already separates two
+Add consumer covariates: the cluster segmentation in this dataset already separates two
 preference groups, and personalising past the population rate is the obvious next gain.
 Extend to roast level and origin, where the aromatic descriptors that failed here may become
 predictable. Model the CATA descriptors jointly rather than as five independent problems,
@@ -1049,8 +1049,8 @@ In line with the course policy on AI-assisted work, this is where and how AI too
 - Generating, altering, or fabricating any data or result. Every number here is computed by
   the code in this notebook from the public Dryad dataset and reproduces on a rerun.
 
-All analytical decisions — the feature set, the exclusion rules, the grouping strategy, the
-choice of targets, and the interpretation of the findings — were reviewed and are owned by
+All analytical decisions (the feature set, the exclusion rules, the grouping strategy, the
+choice of targets, and the interpretation of the findings) were reviewed and are owned by
 the authors, who are responsible for explaining any part of this work on request.
 
 ---
