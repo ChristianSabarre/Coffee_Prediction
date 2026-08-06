@@ -47,13 +47,13 @@ Keywords—coffee taste prediction, machine learning, classification, SHAP, sens
 ```
 I. INTRODUCTION
 
-Coffee is one of the most consumed beverages in the world, and flavor is the main thing that separates one specialty coffee from another. The same coffee ordered from two branches of the same chain does not always taste the same. One cup can be sour and another can be flat or bitter, even when the beans are identical. For roasters and cafes, knowing which brewing decisions produce which flavors is directly connected to product quality and to customer satisfaction (Frost et al., 2020).
+Coffee is one of the most consumed beverages in the world, and flavor is the main thing that separates one specialty coffee from another. The same coffee ordered from two branches of the same chain does not always taste the same. One cup can be sour and another can be flat or bitter, even when the beans are identical. For roasters and cafes, knowing which brewing decisions produce which flavors is directly connected to product quality and to customer satisfaction [1].
 
-The standard way to answer that question is a sensory panel, where trained assessors or groups of consumers taste the coffee and describe it. Sensory panels are reliable but they are slow, expensive, and require trained people. Large roasters can afford them. Independent cafes and small roasters, which make up most of the market in the Philippines and elsewhere, cannot run a panel every time they want to change a recipe (Guinard et al., 2023).
+The standard way to answer that question is a sensory panel, where trained assessors or groups of consumers taste the coffee and describe it. Sensory panels are reliable but they are slow, expensive, and require trained people. Large roasters can afford them. Independent cafes and small roasters, which make up most of the market in the Philippines and elsewhere, cannot run a panel every time they want to change a recipe [2].
 
 At the same time, several properties of a brewed coffee can be measured directly with equipment that many cafes already own. A refractometer gives total dissolved solids, from which percent extraction is computed. A pH meter gives acidity. Dose, grind setting, brew mass, and brewing temperature are recorded by the brewer itself. If these measurements carry enough information about how the coffee tastes, they could be used to screen recipes cheaply before a sensory panel is called in.
 
-Machine learning is useful for this problem because the relationship between brew chemistry and human perception is not a simple straight line, and because explainability methods such as SHAP allow the researcher to check which measurements a model actually depends on instead of assuming it. This second point matters for this study because one previous finding is being re-examined. Batali et al. (2020) found, using analysis of variance, that brew temperature has little effect on the sensory profile when strength and extraction are held constant. That result is surprising, since most brewing guides specify temperature very precisely.
+Machine learning is useful for this problem because the relationship between brew chemistry and human perception is not a simple straight line, and because explainability methods such as SHAP allow the researcher to check which measurements a model actually depends on instead of assuming it. This second point matters for this study because one previous finding is being re-examined. Batali et al. found, using analysis of variance, that brew temperature has little effect on the sensory profile when strength and extraction are held constant [3]. That result is surprising, since most brewing guides specify temperature very precisely.
 
 Using the black coffee dataset from the UC Davis Coffee Center, this study assessed machine learning classification models for predicting consumer-perceived taste descriptors from brewing measurements. The study aims to identify which descriptors can be predicted, which measurements drive those predictions, and whether brew temperature or acidity matters more.
 ```
@@ -93,9 +93,9 @@ B. Specific Objectives
 ```
 III. PROBLEM STATEMENT
 
-A coffee producer currently cannot tell how a given set of brewing conditions will taste without asking people to drink the coffee. Sensory panels are the accepted method, but they are slow, costly, and out of reach for most small businesses. This makes recipe development a matter of trial and error for the producers who can least afford to waste coffee (Guinard et al., 2023).
+A coffee producer currently cannot tell how a given set of brewing conditions will taste without asking people to drink the coffee. Sensory panels are the accepted method, but they are slow, costly, and out of reach for most small businesses. This makes recipe development a matter of trial and error for the producers who can least afford to waste coffee [2].
 
-At the same time, the properties that can be measured cheaply, such as total dissolved solids, percent extraction, pH, and titratable acidity, are already known to be related to flavor in the sensory literature (Batali et al., 2021). What is not clear is whether those measurements carry enough information for a model to predict what a consumer will actually report tasting.
+At the same time, the properties that can be measured cheaply, such as total dissolved solids, percent extraction, pH, and titratable acidity, are already known to be related to flavor in the sensory literature [5]. What is not clear is whether those measurements carry enough information for a model to predict what a consumer will actually report tasting.
 
 This study aims to develop and evaluate machine learning classification models for predicting five taste descriptors, namely sour, bitter, sweet, fruit, and citrus, using ten measurements taken from each brew. Logistic Regression, Random Forest, and Gradient Boosting were applied and compared to identify the model with the best and most consistent performance. Each descriptor was treated as a separate binary classification problem, because one cup of coffee can be described using several descriptors at the same time and the labels are not mutually exclusive.
 
@@ -109,7 +109,7 @@ The study also aims to provide hands-on experience with exploratory data analysi
 ```
 IV. DATASET DESCRIPTION
 
-This study uses the Consumer Preference Data for Black Coffee dataset published on the Dryad Digital Repository by Cotter, Ristenpart, and Guinard of the UC Davis Coffee Center (Cotter et al., 2023). The dataset was collected in a controlled brewing experiment and released under a CC0 public domain license. It was originally gathered for a peer-reviewed study on consumer preference across brew strengths and extraction yields (Cotter et al., 2021), so the measurement protocol is documented rather than assumed.
+This study uses the Consumer Preference Data for Black Coffee dataset published on the Dryad Digital Repository by Cotter, Ristenpart, and Guinard of the UC Davis Coffee Center [4]. The dataset was collected in a controlled brewing experiment and released under a CC0 public domain license. It was originally gathered for a peer-reviewed study on consumer preference across brew strengths and extraction yields [8], so the measurement protocol is documented rather than assumed.
 ```
 
 **Table 1. Dataset Information** — make this a 2-column table
@@ -227,7 +227,7 @@ B. Feature Engineering and Variable Selection
 
 Titratable acidity was derived from two existing columns as the difference between the final and initial burette readings. This gives the volume of 0.1 molar sodium hydroxide needed to bring 50 milliliters of coffee to pH 8.2. The derived value matches the volume already recorded in the dataset, which confirms the columns were read correctly.
 
-Both pH and titratable acidity were kept as predictors. They are not interchangeable. pH measures how strong the acids are, while titratable acidity measures how much acid is present. Batali et al. (2021) found that titratable acidity tracks perceived sourness more closely than pH does.
+Both pH and titratable acidity were kept as predictors. They are not interchangeable. pH measures how strong the acids are, while titratable acidity measures how much acid is present. Previous research found that titratable acidity tracks perceived sourness more closely than pH does [5].
 
 Several columns were deliberately excluded. The Low, Medium, and High design labels and the brewer program code were removed because they identify the factorial cell directly. A model given those columns could look up the average response for that cell instead of learning anything from the chemistry, and those labels would not exist for a new brew. The consumer ID was removed because a model that knows who is tasting is answering a different question. The liking score, purchase intent, and just-about-right ratings were removed because they are recorded at the same moment as the taste descriptors, which would be data leakage.
 
@@ -274,11 +274,11 @@ Model Development was then performed. Four models were trained for each of the f
 
 2. Logistic Regression. A linear model with L2 regularization at C = 0.3. It is simple, fast, and hard to overfit with only ten predictors.
 
-3. Random Forest. An ensemble of 300 decision trees with a maximum depth of 6 and a minimum of 20 samples per leaf (Breiman, 2001). It can capture interactions between variables that a linear model cannot.
+3. Random Forest. An ensemble of 300 decision trees with a maximum depth of 6 and a minimum of 20 samples per leaf [9]. It can capture interactions between variables that a linear model cannot.
 
 4. Gradient Boosting. A histogram-based gradient boosting classifier with 150 iterations, a maximum depth of 3, and a learning rate of 0.05. It is the strongest of the three learners, so if it also fails on a descriptor, the limit is in the data and not in the model.
 
-All models were implemented using the scikit-learn library (Pedregosa et al., 2011). All three real models used balanced class weights. This makes the training process treat the minority class as equally important as the majority class without duplicating or deleting any tastings. This approach was chosen over SMOTE and other oversampling methods because generating synthetic coffee measurements that were never actually brewed is difficult to justify in a physical experiment.
+All models were implemented using the scikit-learn library [10]. All three real models used balanced class weights. This makes the training process treat the minority class as equally important as the majority class without duplicating or deleting any tastings. This approach was chosen over SMOTE and other oversampling methods because generating synthetic coffee measurements that were never actually brewed is difficult to justify in a physical experiment.
 
 In Model Evaluation, a confusion matrix was built for each model on the held-out test set at a decision threshold of 0.5. Precision, Recall, F1-score, accuracy, and balanced accuracy were computed from that matrix, and ROC-AUC was computed from the predicted probabilities.
 
@@ -286,7 +286,7 @@ ROC-AUC was used as the main metric for comparing models. It does not depend on 
 
 Two evaluation schemes were used. The main one is the single grouped 80:20 split described in Section VI-E, which is simple to describe and to reproduce. As a robustness check, repeated grouped cross-validation was also run over all 27 brew conditions, using 9 folds repeated 5 times with the brew condition as the grouping key, so that every condition is held out at some point. Results from both are reported in Section VIII.
 
-This was followed by Feature Importance Analysis using SHAP. SHAP was chosen over the impurity-based and permutation importance methods more commonly used with tree models. Impurity-based importance is biased towards variables with many distinct values, and permutation importance becomes unreliable when predictors are correlated, which is the case here, as shown in Section V-D. SHAP is based on Shapley values from cooperative game theory (Shapley, 1953). If the features are treated as players working together to produce a prediction, Shapley values answer how much credit each player deserves. Lundberg and Lee (2017) applied this idea to fitted machine learning models, and the tree-based version used here computes the values exactly. The mean of the absolute SHAP values across the test set gives a ranking of how much each measurement influences the prediction.
+This was followed by Feature Importance Analysis using SHAP. SHAP was chosen over the impurity-based and permutation importance methods more commonly used with tree models. Impurity-based importance is biased towards variables with many distinct values, and permutation importance becomes unreliable when predictors are correlated, which is the case here, as shown in Section V-D. SHAP is based on Shapley values from cooperative game theory [6]. If the features are treated as players working together to produce a prediction, Shapley values answer how much credit each player deserves. SHAP applies this idea to a fitted machine learning model [7], and the tree-based version used here computes the values exactly. The mean of the absolute SHAP values across the test set gives a ranking of how much each measurement influences the prediction.
 
 Lastly, the Best Model Selection stage compared model performance across the evaluation metrics to decide which model was most appropriate for each descriptor.
 
@@ -410,9 +410,9 @@ C. Feature Importance
 ```
 Figure 8 and Table 6 show the SHAP importance values for the Random Forest models on the held-out brews. The ten measurements were grouped into four families so the results can be read at a glance.
 
-Total dissolved solids was the single most influential measurement for sour, bitter, and sweet. Titratable acidity was second for sour and for bitter. This agrees with the correlation analysis in Section V-D and with the sensory literature, which reports that titratable acidity tracks perceived sourness more closely than pH does (Batali et al., 2021).
+Total dissolved solids was the single most influential measurement for sour, bitter, and sweet. Titratable acidity was second for sour and for bitter. This agrees with the correlation analysis in Section V-D and with the sensory literature, which reports that titratable acidity tracks perceived sourness more closely than pH does [5].
 
-The temperature family ranked last for sour, sweet, and citrus, and third for bitter. This supports the earlier finding of Batali et al. (2020) using a completely different method. Their conclusion came from analysis of variance on group means, while this result comes from asking a trained model, with all ten variables competing at the same time, which ones it actually relies on. Two different methods reaching the same answer strengthens the conclusion.
+The temperature family ranked last for sour, sweet, and citrus, and third for bitter. This supports the earlier finding of Batali et al. [3] using a completely different method. Their conclusion came from analysis of variance on group means, while this result comes from asking a trained model, with all ten variables competing at the same time, which ones it actually relies on. Two different methods reaching the same answer strengthens the conclusion.
 
 The scope of this finding should be stated clearly. It does not mean brew temperature is unimportant in general. It means that within the range of 87 to 93 degrees Celsius, and with strength and extraction held constant, temperature adds very little predictive information about these five descriptors.
 
@@ -459,7 +459,7 @@ Fruit could not be predicted by any model, with every ROC-AUC at or below the no
 
 Accuracy was below the no-information rate for all five descriptors. This is the expected result of using class-weighted models on imbalanced data, where catching minority cases costs a larger number of true negatives. Balanced accuracy and ROC-AUC give a more meaningful picture of performance here.
 
-The SHAP analysis found that total dissolved solids and percent extraction were the most important measurements for sour, bitter, and sweet, that titratable acidity contributed meaningfully, and that brew temperature contributed the least. This supports the earlier analysis-of-variance finding of Batali et al. (2020) using a predictive method instead of an inferential one.
+The SHAP analysis found that total dissolved solids and percent extraction were the most important measurements for sour, bitter, and sweet, that titratable acidity contributed meaningfully, and that brew temperature contributed the least. This supports the earlier analysis-of-variance finding of Batali et al. [3] using a predictive method instead of an inferential one.
 
 When the tastings were aggregated to the level of a physical brew, the percentage of consumers reporting sourness was predicted with an R-squared of 0.41 and a mean error of 9.1 percentage points. This aggregated form is the more useful output for a coffee business, since it answers what fraction of customers will perceive a given flavor rather than what one individual will say.
 
@@ -491,23 +491,23 @@ AI tools were not used to generate, alter, or fabricate any data or result. Ever
 ```
 XI. REFERENCES
 
-Batali, M. E., Cotter, A. R., Frost, S. C., Ristenpart, W. D., & Guinard, J.-X. (2021). Titratable acidity, perceived sourness, and liking of acidity in drip brewed coffee. ACS Food Science & Technology, 1(4), 559-569.
+[1] Frost, S. C., Ristenpart, W. D., & Guinard, J.-X. (2020). Effects of brew strength, brew yield, and roast on the sensory quality of drip brewed coffee. Journal of Food Science, 85(8), 2530-2543.
 
-Batali, M. E., Ristenpart, W. D., & Guinard, J.-X. (2020). Brew temperature, at fixed brew strength and extraction, has little impact on the sensory profile of drip brew coffee. Scientific Reports, 10, Article 16450.
+[2] Guinard, J.-X., Frost, S., Batali, M., Cotter, A., Lim, L. X., & Ristenpart, W. D. (2023). A new Coffee Brewing Control Chart relating sensory properties and consumer liking to brew strength, extraction yield, and brew ratio. Journal of Food Science, 88(5), 2168-2177.
 
-Breiman, L. (2001). Random forests. Machine Learning, 45(1), 5-32. https://doi.org/10.1023/A:1010933404324
+[3] Batali, M. E., Ristenpart, W. D., & Guinard, J.-X. (2020). Brew temperature, at fixed brew strength and extraction, has little impact on the sensory profile of drip brew coffee. Scientific Reports, 10, Article 16450.
 
-Cotter, A. R., Batali, M. E., Ristenpart, W. D., & Guinard, J.-X. (2021). Consumer preferences for black coffee are spread over a wide range of brew strengths and extraction yields. Journal of Food Science, 86(1), 194-205.
+[4] Cotter, A. R., Ristenpart, W. D., & Guinard, J.-X. (2023). Consumer preference data for black coffee [Data set]. Dryad Digital Repository. https://doi.org/10.25338/B8993H
 
-Cotter, A. R., Ristenpart, W. D., & Guinard, J.-X. (2023). Consumer preference data for black coffee [Data set]. Dryad Digital Repository. https://doi.org/10.25338/B8993H
+[5] Batali, M. E., Cotter, A. R., Frost, S. C., Ristenpart, W. D., & Guinard, J.-X. (2021). Titratable acidity, perceived sourness, and liking of acidity in drip brewed coffee. ACS Food Science & Technology, 1(4), 559-569.
 
-Frost, S. C., Ristenpart, W. D., & Guinard, J.-X. (2020). Effects of brew strength, brew yield, and roast on the sensory quality of drip brewed coffee. Journal of Food Science, 85(8), 2530-2543.
+[6] Shapley, L. S. (1953). A value for n-person games. In Contributions to the Theory of Games, Volume II (pp. 307-318). Princeton University Press. https://doi.org/10.1515/9781400881970-018
 
-Guinard, J.-X., Frost, S., Batali, M., Cotter, A., Lim, L. X., & Ristenpart, W. D. (2023). A new Coffee Brewing Control Chart relating sensory properties and consumer liking to brew strength, extraction yield, and brew ratio. Journal of Food Science, 88(5), 2168-2177.
+[7] Lundberg, S. M., & Lee, S.-I. (2017). A unified approach to interpreting model predictions. In Advances in Neural Information Processing Systems 30 (pp. 4765-4774).
 
-Lundberg, S. M., & Lee, S.-I. (2017). A unified approach to interpreting model predictions. In Advances in Neural Information Processing Systems 30 (pp. 4765-4774).
+[8] Cotter, A. R., Batali, M. E., Ristenpart, W. D., & Guinard, J.-X. (2021). Consumer preferences for black coffee are spread over a wide range of brew strengths and extraction yields. Journal of Food Science, 86(1), 194-205.
 
-Pedregosa, F., Varoquaux, G., Gramfort, A., Michel, V., Thirion, B., Grisel, O., Blondel, M., Prettenhofer, P., Weiss, R., Dubourg, V., Vanderplas, J., Passos, A., Cournapeau, D., Brucher, M., Perrot, M., & Duchesnay, E. (2011). Scikit-learn: Machine learning in Python. Journal of Machine Learning Research, 12, 2825-2830.
+[9] Breiman, L. (2001). Random forests. Machine Learning, 45(1), 5-32. https://doi.org/10.1023/A:1010933404324
 
-Shapley, L. S. (1953). A value for n-person games. In Contributions to the Theory of Games, Volume II (pp. 307-318). Princeton University Press. https://doi.org/10.1515/9781400881970-018
+[10] Pedregosa, F., et al. (2011). Scikit-learn: Machine learning in Python. Journal of Machine Learning Research, 12, 2825-2830.
 ```
