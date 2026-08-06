@@ -1,0 +1,51 @@
+target,feature,family,mean_abs_shap
+Sour,Brew temp,Temperature,0.004088812623957126
+Sour,Pour temp,Temperature,0.0036750798618325684
+Sour,90s temp,Temperature,0.005926579025641757
+Sour,pH,Acidity,0.005037820726001554
+Sour,Titratable acidity,Acidity,0.03399986410022181
+Sour,TDS,Strength/Extraction,0.04271411913503145
+Sour,Extraction,Strength/Extraction,0.007823228172909279
+Sour,Dose,Recipe,0.02742516170589911
+Sour,Grind,Recipe,0.0071128087452764265
+Sour,Brew mass,Recipe,0.010295549912838091
+Bitter,Brew temp,Temperature,0.014020257757189552
+Bitter,Pour temp,Temperature,0.005729035436717408
+Bitter,90s temp,Temperature,0.013081586615469461
+Bitter,pH,Acidity,0.01187294956570303
+Bitter,Titratable acidity,Acidity,0.02745529272035453
+Bitter,TDS,Strength/Extraction,0.037431405774820396
+Bitter,Extraction,Strength/Extraction,0.010696455980504565
+Bitter,Dose,Recipe,0.013072840913871885
+Bitter,Grind,Recipe,0.0016523193242139605
+Bitter,Brew mass,Recipe,0.01800168430238401
+Sweet,Brew temp,Temperature,0.0033429484464736828
+Sweet,Pour temp,Temperature,0.00699840820130097
+Sweet,90s temp,Temperature,0.0030646722338335854
+Sweet,pH,Acidity,0.010941406690003907
+Sweet,Titratable acidity,Acidity,0.010719266937301701
+Sweet,TDS,Strength/Extraction,0.03770656549557605
+Sweet,Extraction,Strength/Extraction,0.0025225170977272223
+Sweet,Dose,Recipe,0.0027247397957597657
+Sweet,Grind,Recipe,0.005002951197957649
+Sweet,Brew mass,Recipe,0.03017953997111603
+Fruit,Brew temp,Temperature,0.0253284647734966
+Fruit,Pour temp,Temperature,0.015069413781187936
+Fruit,90s temp,Temperature,0.0147068498141869
+Fruit,pH,Acidity,0.010636889050682429
+Fruit,Titratable acidity,Acidity,0.013365577468048525
+Fruit,TDS,Strength/Extraction,0.00899931555321103
+Fruit,Extraction,Strength/Extraction,0.005478922215086065
+Fruit,Dose,Recipe,0.002834172772466326
+Fruit,Grind,Recipe,0.0018713331115426308
+Fruit,Brew mass,Recipe,0.0077892343082955635
+Citrus,Brew temp,Temperature,0.004799038003383881
+Citrus,Pour temp,Temperature,0.005916959169982045
+Citrus,90s temp,Temperature,0.013471666594305756
+Citrus,pH,Acidity,0.00805837124386309
+Citrus,Titratable acidity,Acidity,0.013616694562578295
+Citrus,TDS,Strength/Extraction,0.01450742005920085
+Citrus,Extraction,Strength/Extraction,0.01591281803820163
+Citrus,Dose,Recipe,0.02338281352919372
+Citrus,Grind,Recipe,0.005663134536431081
+Citrus,Brew mass,Recipe,0.005277864035803385

@@ -9,3 +9,4 @@ results/*.log
 results/run_log.txt
 data/try.bin
 .claude/
+simple/src/__pycache__/
