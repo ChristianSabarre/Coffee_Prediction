@@ -47,15 +47,15 @@ Keywords—coffee taste prediction, machine learning, classification, SHAP, sens
 ```
 I. INTRODUCTION
 
-Coffee is one of the most consumed beverages in the world, and flavor is the main thing that separates one specialty coffee from another. The same coffee ordered from two branches of the same chain does not always taste the same. One cup can be sour and another can be flat or bitter, even when the beans are identical. For roasters and cafes, knowing which brewing decisions produce which flavors is directly connected to product quality and to customer satisfaction [1].
+Order the same coffee at two branches of the same chain and it will not always taste the same. One cup comes out sour, the next flat or bitter, even when the beans are identical. Flavor is most of what separates one specialty coffee from another, so for a roaster or a cafe owner, knowing which brewing decisions produce which flavors is a commercial question and not an academic one [1].
 
-The standard way to answer that question is a sensory panel, where trained assessors or groups of consumers taste the coffee and describe it. Sensory panels are reliable but they are slow, expensive, and require trained people. Large roasters can afford them. Independent cafes and small roasters, which make up most of the market in the Philippines and elsewhere, cannot run a panel every time they want to change a recipe [2].
+Answering it normally means running a sensory panel. Trained assessors or groups of consumers taste the coffee and describe it, and the results are reliable. They are also slow and expensive, and they need trained people. Large roasters can absorb that. Independent cafes and small roasters, who make up most of the market here in the Philippines and elsewhere, cannot convene a panel every time somebody wants to change a recipe [2].
 
-At the same time, several properties of a brewed coffee can be measured directly with equipment that many cafes already own. A refractometer gives total dissolved solids, from which percent extraction is computed. A pH meter gives acidity. Dose, grind setting, brew mass, and brewing temperature are recorded by the brewer itself. If these measurements carry enough information about how the coffee tastes, they could be used to screen recipes cheaply before a sensory panel is called in.
+Several properties of a brewed coffee can be measured on a counter with equipment many cafes already own. A refractometer gives total dissolved solids, and percent extraction is computed from it. A pH meter gives acidity. Dose, grind setting, brew mass, and brewing temperature come off the brewer itself. Whether those readings carry enough information about taste to be useful is an open question, and answering it is what this project set out to do.
 
-Machine learning is useful for this problem because the relationship between brew chemistry and human perception is not a simple straight line, and because explainability methods such as SHAP allow the researcher to check which measurements a model actually depends on instead of assuming it. This second point matters for this study because one previous finding is being re-examined. Batali et al. found, using analysis of variance, that brew temperature has little effect on the sensory profile when strength and extraction are held constant [3]. That result is surprising, since most brewing guides specify temperature very precisely.
+Machine learning suits the problem for two reasons. Brew chemistry and human perception are not related by a straight line, and consumers disagree with each other, so the data are noisy. Explainability methods such as SHAP also let us check what a fitted model actually leans on rather than assume it. That second point matters more here than usual, because one earlier claim is being re-examined. Batali and colleagues at UC Davis reported, using analysis of variance, that brew temperature has little effect on the sensory profile once strength and extraction are held constant [3]. Their result is surprising, since most brewing guides specify temperature to the degree.
 
-Using the black coffee dataset from the UC Davis Coffee Center, this study assessed machine learning classification models for predicting consumer-perceived taste descriptors from brewing measurements. The study aims to identify which descriptors can be predicted, which measurements drive those predictions, and whether brew temperature or acidity matters more.
+We used the black coffee dataset from the UC Davis Coffee Center to test machine learning classification models for predicting consumer-perceived taste descriptors from brewing measurements. Three questions guided the work: which descriptors can be predicted at all, which measurements drive those predictions, and whether brew temperature or acidity carries more of the signal.
 ```
 
 ---
@@ -65,7 +65,7 @@ Using the black coffee dataset from the UC Davis Coffee Center, this study asses
 ```
 II. PURPOSE OF THE STUDY
 
-This study aims to develop and test machine learning models for predicting the taste descriptors that consumers report for drip-brewed black coffee, using only physical and chemical measurements of the brew. It aims to find which taste descriptors can be predicted from brewing measurements and which measurements matter most. The findings may help small roasters and cafes screen recipes at lower cost and may show how machine learning can support sensory research.
+Our goal was to predict the taste descriptors consumers report for drip-brewed black coffee using only physical and chemical measurements of the brew, and then to find out which of those measurements matter. Small roasters and cafes could use such a model to screen recipes at lower cost. Sensory researchers could use it to gauge how much taste information brew chemistry encodes in the first place.
 
 A. General Objective
 
@@ -93,13 +93,13 @@ B. Specific Objectives
 ```
 III. PROBLEM STATEMENT
 
-A coffee producer currently cannot tell how a given set of brewing conditions will taste without asking people to drink the coffee. Sensory panels are the accepted method, but they are slow, costly, and out of reach for most small businesses. This makes recipe development a matter of trial and error for the producers who can least afford to waste coffee [2].
+A coffee producer cannot tell how a given set of brewing conditions will taste without asking people to drink the coffee. Sensory panels are the accepted method, but they are slow, costly, and out of reach for most small businesses. Recipe development therefore becomes trial and error for exactly the producers who can least afford to waste coffee [2].
 
-At the same time, the properties that can be measured cheaply, such as total dissolved solids, percent extraction, pH, and titratable acidity, are already known to be related to flavor in the sensory literature [5]. What is not clear is whether those measurements carry enough information for a model to predict what a consumer will actually report tasting.
+Meanwhile the cheap measurements, total dissolved solids, percent extraction, pH, and titratable acidity, are already known to relate to flavor. Batali and colleagues showed that titratable acidity tracks perceived sourness more closely than pH does [5]. What nobody had checked is whether those readings carry enough information for a model to predict what a consumer will actually report tasting.
 
-This study aims to develop and evaluate machine learning classification models for predicting five taste descriptors, namely sour, bitter, sweet, fruit, and citrus, using ten measurements taken from each brew. Logistic Regression, Random Forest, and Gradient Boosting were applied and compared to identify the model with the best and most consistent performance. Each descriptor was treated as a separate binary classification problem, because one cup of coffee can be described using several descriptors at the same time and the labels are not mutually exclusive.
+We built and evaluated machine learning classification models for five taste descriptors, namely sour, bitter, sweet, fruit, and citrus, using ten measurements taken from each brew. Logistic Regression, Random Forest, and Gradient Boosting were applied and compared to find which performed best and most consistently. Each descriptor got its own binary classifier, because one cup of coffee can be described with several descriptors at once and the labels are not mutually exclusive.
 
-The study also aims to provide hands-on experience with exploratory data analysis, data preprocessing, model development, model evaluation, and model explainability on a real-world dataset. The findings may contribute to the use of machine learning as a low-cost screening tool in coffee quality control.
+Working through the problem also gave us practice with exploratory data analysis, preprocessing, model development, evaluation, and explainability on a real dataset rather than a teaching one. The findings may contribute to the use of machine learning as a low-cost screening tool in coffee quality control.
 ```
 
 ---
@@ -109,7 +109,7 @@ The study also aims to provide hands-on experience with exploratory data analysi
 ```
 IV. DATASET DESCRIPTION
 
-This study uses the Consumer Preference Data for Black Coffee dataset published on the Dryad Digital Repository by Cotter, Ristenpart, and Guinard of the UC Davis Coffee Center [4]. The dataset was collected in a controlled brewing experiment and released under a CC0 public domain license. It was originally gathered for a peer-reviewed study on consumer preference across brew strengths and extraction yields [8], so the measurement protocol is documented rather than assumed.
+Cotter, Ristenpart, and Guinard of the UC Davis Coffee Center published the Consumer Preference Data for Black Coffee dataset on the Dryad Digital Repository in January 2023 [4]. They collected it in a controlled brewing experiment and released it under a CC0 public domain license. The same data supported a peer-reviewed study on consumer preference across brew strengths and extraction yields [8], so the measurement protocol is documented rather than assumed.
 ```
 
 **Table 1. Dataset Information** — make this a 2-column table
@@ -139,13 +139,13 @@ This study uses the Consumer Preference Data for Black Coffee dataset published 
 | Target | Sour, Bitter, Sweet, Fruit, Citrus |
 
 ```
-The data come from a 3x3x3 factorial experiment. Three brew temperatures (87, 90, and 93 degrees Celsius), three levels of total dissolved solids (1.00, 1.25, and 1.50 percent), and three levels of percent extraction (16, 20, and 24 percent) were combined, giving 27 brew conditions. Each condition was brewed six separate times across 18 tasting sessions. A total of 118 consumers tasted the coffees, producing 3,186 individual tastings.
+Three brew temperatures (87, 90, and 93 degrees Celsius), three levels of total dissolved solids (1.00, 1.25, and 1.50 percent), and three levels of percent extraction (16, 20, and 24 percent) were crossed, giving 27 brew conditions in a 3x3x3 factorial design. Each condition was brewed six separate times across 18 tasting sessions. A total of 118 consumers tasted the coffees, producing 3,186 individual tastings.
 
-Each row records one consumer tasting one cup. The row contains the design identifiers of the brew, the physical and chemical measurements taken from that brew, and the responses of the consumer. The consumer responses include a 9-point liking score, just-about-right ratings, and 17 binary check-all-that-apply (CATA) descriptors. In a CATA question the consumer is shown a list of taste words and ticks every word that applies to the coffee. Five of those descriptors were used as the target variables in this study.
+Every row records one consumer tasting one cup. It holds the design identifiers of the brew, the physical and chemical measurements taken from that brew, and the responses of the consumer, which include a 9-point liking score, just-about-right ratings, and 17 binary check-all-that-apply descriptors. In a check-all-that-apply, or CATA, question the consumer sees a list of taste words and ticks every word that applies. We used five of those descriptors as our targets.
 
-Each target variable is binary. It takes the value 1 if the consumer ticked that descriptor for that cup, and 0 otherwise. The five descriptors are not mutually exclusive, so one cup can be marked as both sour and citrus by the same person. This is the reason five separate binary classifiers were built instead of one multi-class model.
+Each target is binary, taking the value 1 if the consumer ticked that descriptor for that cup and 0 otherwise. Sour, bitter, sweet, fruit, and citrus are not mutually exclusive, so one cup can be marked both sour and citrus by the same person. That is why we built five separate binary classifiers instead of a single multi-class model.
 
-The researchers chose this dataset because it pairs objective instrument readings with subjective taste labels recorded on the same cups. That combination is exactly what is needed to test whether measurements can stand in for a panel. The dataset also meets the project requirements, since it presents a binary classification problem with relevant predictor variables on a real-world problem.
+We chose this dataset because it pairs objective instrument readings with subjective taste labels recorded on the same cups, which is exactly the structure needed to test whether measurements can stand in for a panel. It also satisfies the project requirements, presenting a binary classification problem with relevant predictor variables on a real-world question.
 ```
 
 ---
@@ -157,11 +157,11 @@ V. EXPLORATORY DATA ANALYSIS (EDA)
 
 A. Dataset Overview
 
-Before developing the models, the dataset was explored to understand its structure, distribution, and quality. The raw file contains 3,186 rows and 48 columns. No duplicate rows were found.
+Before building anything we explored the dataset to understand its structure, distribution, and quality. The raw file holds 3,186 rows and 48 columns, and contains no duplicate rows.
 
-The structure of the dataset is more layered than the row count suggests. There are 3,186 tastings but only 27 brew conditions, because 118 consumers each tasted the same set of coffees. In addition, each condition was brewed six separate times across the 18 sessions, and a drip brewer does not hit its target exactly every time. Grouping the data by condition and session recovers 162 physically distinct brews. For example, the six batches of condition 87-1.5-24 were all supposed to be the same coffee, but they measured between 1.38 and 1.69 percent TDS and between 21.9 and 26.7 percent extraction.
+Its structure turns out to be more layered than the row count suggests. There are 3,186 tastings but only 27 brew conditions, because all 118 consumers tasted the same set of coffees. Each condition was also brewed six separate times across the 18 sessions, and a drip brewer does not hit its target exactly every run. Grouping by condition and session recovers 162 physically distinct brews. Take condition 87-1.5-24 as an example. Its six batches were all meant to be the same coffee, yet they measured between 1.38 and 1.69 percent TDS and between 21.9 and 26.7 percent extraction.
 
-This layering matters for the rest of the study. The unit of prediction is a brew, while the unit of observation is a tasting. Any evaluation that ignores this would be measuring the wrong thing.
+This layering matters for everything that follows. A brew is the unit of prediction while a tasting is the unit of observation, and any evaluation that ignores the difference measures the wrong thing.
 
 B. Class Distribution
 ```
@@ -170,9 +170,9 @@ B. Class Distribution
 *(insert `simple/figures/fig0_class_balance.png`)*
 
 ```
-The class distribution shows that every descriptor is a minority class. Sour was reported in 33.9 percent of tastings, bitter in 31.5 percent, sweet in 19.1 percent, citrus in 18.1 percent, and fruit in 15.8 percent. The imbalance is moderate rather than extreme, with the worst case at roughly 5:1.
+Every descriptor turns out to be a minority class. Consumers reported sour in 33.9 percent of tastings, bitter in 31.5 percent, sweet in 19.1 percent, citrus in 18.1 percent, and fruit in 15.8 percent. At worst the imbalance runs about 5 to 1, which is moderate rather than extreme.
 
-This imbalance was taken into account when evaluating the models. Weight was given to Precision, Recall, F1-score, and ROC-AUC instead of classification accuracy, because a model that always predicts "not fruit" would already be 84.2 percent accurate while being completely useless. Class weighting was applied during model training rather than resampling the data.
+We took that imbalance into account when evaluating the models, weighting Precision, Recall, F1-score, and ROC-AUC ahead of classification accuracy. A model that always answers "not fruit" would already be 84.2 percent accurate while detecting nothing. Class weighting was applied during training rather than resampling the data.
 
 C. Feature Distribution
 ```
@@ -181,9 +181,9 @@ C. Feature Distribution
 *(insert `simple/figures/fig0b_distributions.png`)*
 
 ```
-The ten predictor variables are single-peaked and well spread out across the 162 brews. Brew temperature ranges from 77.6 to 86.7 degrees Celsius, TDS from 0.93 to 2.29 percent, percent extraction from 13.97 to 36.64 percent, pH from 4.94 to 5.15, and titratable acidity from 3.9 to 10.2 milliliters.
+All ten predictors are single-peaked and well spread across the 162 brews. Brew temperature runs from 77.6 to 86.7 degrees Celsius, TDS from 0.93 to 2.29 percent, percent extraction from 13.97 to 36.64 percent, pH from 4.94 to 5.15, and titratable acidity from 3.9 to 10.2 milliliters.
 
-The measured brew temperatures are lower than the target temperatures of 87, 90, and 93 degrees Celsius because the temperature was measured in the brew basket during brewing rather than at the heating element. No extreme or impossible values were found that would suggest a data quality problem.
+Measured brew temperatures sit below the 87, 90, and 93 degree set points because the reading was taken in the brew basket during brewing rather than at the heating element. We found no extreme or impossible values that would point to a data quality problem.
 
 D. Correlation Analysis
 ```
@@ -192,20 +192,20 @@ D. Correlation Analysis
 *(insert `simple/figures/fig2_signal.png`)*
 
 ```
-Figure 3 plots the percentage of consumers who reported sourness for each of the 162 brews against three measurements. Total dissolved solids and titratable acidity both track sourness clearly, with correlations of r = 0.56 and r = 0.58. Brew temperature is flat, with a correlation of r = 0.03. This already answers the main question of the study before any model is trained.
+Figure 3 plots the percentage of consumers who called each of the 162 brews sour against three measurements. Total dissolved solids and titratable acidity both track sourness clearly, at r = 0.56 and r = 0.58. Brew temperature is flat at r = 0.03. The main question of the study is largely answered here, before a single model is trained.
 
-The vertical scale of Figure 3 is also important. Even the strongest relationship only moves the proportion of consumers reporting sourness from about 20 percent to about 60 percent. This means brew chemistry shifts how many people taste sourness, but it does not determine what any single person will say.
+Read the vertical scale carefully. Even the strongest relationship only shifts the proportion of consumers reporting sourness from roughly 20 percent to roughly 60 percent. Brew chemistry moves how many people taste sourness. It does not decide what any one person will say.
 ```
 
 **Figure 4. Correlation Matrix of Predictor Variables**
 *(insert `simple/figures/fig1_correlation.png`)*
 
 ```
-A correlation matrix was computed to explore the relationships among the predictor variables. Dose and TDS are strongly related, which is expected, since putting more coffee into the same amount of water produces a stronger cup. The three temperature readings also move together. Brew mass is negatively related to TDS for the same reason.
+We computed a correlation matrix to see how the predictors relate to each other. Dose and TDS move together, which they must, since more coffee in the same water gives a stronger cup. All three temperature readings also move together, and brew mass runs opposite to TDS for the same reason as dose.
 
-At the taste level, the strongest correlations with sourness were dose (r = 0.67), titratable acidity (r = 0.58), brew mass (r = -0.56), TDS (r = 0.56), and percent extraction (r = -0.35). Brew temperature was the weakest at r = 0.03. Bitterness follows a similar pattern, with TDS at r = 0.57 and titratable acidity at r = 0.53. Fruit showed almost no correlation with anything, with the largest value being dose at r = 0.10.
+Against sourness the strongest correlations were dose at r = 0.67, titratable acidity at 0.58, brew mass at -0.56, TDS at 0.56, and percent extraction at -0.35. Brew temperature came last at 0.03. Bitterness behaves similarly, with TDS at 0.57 and titratable acidity at 0.53. Fruit correlated with almost nothing, its largest value being dose at 0.10.
 
-Because several predictors are correlated with each other, regression coefficients would be unstable and hard to interpret. This is why SHAP was used later to measure feature importance instead of simply reading the model coefficients.
+Because several predictors are correlated with one another, regression coefficients here would be unstable and hard to read. We therefore used SHAP later to measure feature importance instead of interpreting the model coefficients directly.
 ```
 
 ---
@@ -217,39 +217,37 @@ VI. DATA PREPROCESSING
 
 A. Data Cleaning
 
-The dataset was checked for duplicate rows and none were found, so no rows were removed. Missing values were then checked for every column. One column, Titration pH, has 84 missing entries out of 3,186, or 2.6 percent. All other columns are complete, including every column used as a predictor in this study. The dataset documentation attributes these to titration endpoints that were not recorded during the experiment.
+We checked for duplicate rows first and found none, so no rows were dropped. Checking every column for missing values turned up one problem. Titration pH has 84 missing entries out of 3,186, or 2.6 percent. The dataset documentation attributes these to titration endpoints that were not recorded during the experiment. All other columns are complete, including every column we use as a predictor.
 
-Titration pH was dropped rather than imputed. It is a process check on the titration procedure itself, not a property of the coffee, and the value actually needed from the titration, which is the volume of sodium hydroxide used, is complete for every row. No other column has missing values, so no imputation technique was applied.
+We dropped Titration pH rather than impute it. It is a process check on the titration procedure itself and not a property of the coffee, and the value we actually need from that titration, the volume of sodium hydroxide used, is present for every row. Since no other column has missing values, no imputation technique was applied anywhere.
 
-Extreme values were also examined. The brews at the edges of the design space have unusual TDS and extraction values, but these are real coffees that were measured and served to consumers, not recording errors. They were kept in the dataset, since they cover exactly the range a deployed model would need to handle.
+Extreme values were the next thing to check. Brews at the edges of the design space carry unusual TDS and extraction readings, but these are real coffees that were measured and served to consumers, not recording errors. We kept them, since they cover exactly the range a deployed model would have to handle.
 
 B. Feature Engineering and Variable Selection
 
-Titratable acidity was derived from two existing columns as the difference between the final and initial burette readings. This gives the volume of 0.1 molar sodium hydroxide needed to bring 50 milliliters of coffee to pH 8.2. The derived value matches the volume already recorded in the dataset, which confirms the columns were read correctly.
+Titratable acidity was derived from two existing columns as the difference between the final and initial burette readings. That difference gives the volume of 0.1 molar sodium hydroxide needed to bring 50 milliliters of coffee to pH 8.2. Our derived value matches the volume already recorded in the dataset, which confirmed we had read the columns correctly.
 
-Both pH and titratable acidity were kept as predictors. They are not interchangeable. pH measures how strong the acids are, while titratable acidity measures how much acid is present. Previous research found that titratable acidity tracks perceived sourness more closely than pH does [5].
+We kept both pH and titratable acidity, since they are not interchangeable. pH measures how strong the acids are while titratable acidity measures how much acid is present, and Batali and colleagues found that titratable acidity tracks perceived sourness more closely than pH does [5].
 
-Several columns were deliberately excluded. The Low, Medium, and High design labels and the brewer program code were removed because they identify the factorial cell directly. A model given those columns could look up the average response for that cell instead of learning anything from the chemistry, and those labels would not exist for a new brew. The consumer ID was removed because a model that knows who is tasting is answering a different question. The liking score, purchase intent, and just-about-right ratings were removed because they are recorded at the same moment as the taste descriptors, which would be data leakage.
-
-After this step, 10 predictor variables remained.
+Several columns were deliberately excluded. The Low, Medium, and High design labels and the brewer program code identify the factorial cell directly, so a model given them could look up the average response for that cell instead of learning anything from chemistry, and they would not exist for a new brew anyway. Consumer ID went out because a model that knows who is tasting answers a different question. Liking score, purchase intent, and the just-about-right ratings went out as leakage, since consumers record them in the same breath as the taste descriptors. Ten predictors remained.
 
 C. Feature Encoding
 
-No categorical encoding was required. All ten retained predictors are continuous numeric readings taken from instruments, so no one-hot encoding or label encoding was applied. The five target variables were already binary, coded as 1 if the consumer reported the descriptor and 0 if not.
+No categorical encoding was needed. All ten retained predictors are continuous numeric readings from instruments, so neither one-hot nor label encoding was applied. Our five targets were already binary, coded 1 if the consumer reported the descriptor and 0 if not.
 
 D. Feature Scaling
 
-The ten predictors are on very different scales, ranging from pH values near 5 to brew masses in the hundreds of grams. For Logistic Regression, all predictors were standardized using StandardScaler so that no variable dominates simply because its numbers are larger. The scaler was fitted on the training set only and then applied to the test set, so no information from the test set leaks into training.
+Our ten predictors sit on very different scales, from pH values near 5 to brew masses in the hundreds of grams. For Logistic Regression we standardized all of them with StandardScaler so that no variable dominates simply because its numbers are larger. We fitted the scaler on the training set only and then applied it to the test set, so no test information leaks into training.
 
-Random Forest and Gradient Boosting are scale-invariant, so they were given the raw values. Both approaches were run inside the same pipeline for a fair comparison.
+Random Forest and Gradient Boosting are scale-invariant, so those two received the raw values. Both paths ran inside the same pipeline to keep the comparison fair.
 
 E. Train-Test Split
 
-The dataset was split into a training set and a test set at an 80:20 ratio using StratifiedGroupKFold with a fixed random_state of 42 for reproducibility. The training set has 2,478 tastings from 21 brew conditions and the test set has 708 tastings from 6 brew conditions. There is zero overlap in brew conditions between the two sets.
+We split the dataset 80:20 using StratifiedGroupKFold with a fixed random_state of 42 for reproducibility. Training took 2,478 tastings from 21 brew conditions and testing took 708 tastings from 6, with zero overlap in brew conditions between them.
 
-Grouping the split by brew condition is essential here and is the reason a plain random split was not used. Because 118 consumers tasted each cup, a plain random 80:20 split would place tastings of the same brew on both sides of the split. The model could then memorize the average response for that specific brew instead of learning anything from the chemistry, and the test score would be far too optimistic.
+Grouping the split by brew condition is essential here, and it is why we did not use a plain random split. Since all 118 consumers tasted each cup, a plain random 80:20 would put tastings of the same brew on both sides of the boundary. A model could then memorize the average response for that specific brew instead of learning from chemistry, and the test score would come out far too optimistic.
 
-Stratification was applied so that the positive class ratio stays close between the two sets. For sourness the training set is 33.1 percent positive and the test set is 33.1 percent positive. No synthetic oversampling or undersampling was used, because class imbalance was handled during training through class weighting.
+Stratification kept the positive class ratio close between the two sets. For sourness the training set is 33.1 percent positive and the test set is also 33.1 percent. We used no synthetic oversampling or undersampling, since class imbalance is handled during training through class weighting.
 ```
 
 ---
@@ -264,33 +262,35 @@ VII. METHODOLOGY
 *(insert `simple/figures/fig0c_workflow.png`)*
 
 ```
-This study followed an eight-stage machine learning workflow as shown in Figure 5. It started with dataset collection and then Exploratory Data Analysis to check the structure, class distribution, feature distribution, and the relationships among the predictors. Data Preprocessing was performed after this step, including checking for duplicates, handling missing values, deriving titratable acidity, removing leakage variables, and scaling the numerical data.
+Figure 5 lays out the eight-stage workflow we followed. It begins with dataset collection and then Exploratory Data Analysis to check the structure, class distribution, feature distribution, and relationships among predictors. Data Preprocessing came next: checking for duplicates, handling missing values, deriving titratable acidity, removing leakage variables, and scaling the numerical data.
 
-A grouped and stratified Train-Test Split was then conducted, keeping every brew condition entirely on one side of the split while maintaining the class balance in both sets.
+A grouped and stratified Train-Test Split followed, keeping every brew condition entirely on one side while holding the class balance steady in both sets.
 
-Model Development was then performed. Four models were trained for each of the five taste descriptors, giving 20 fitted models in total:
+Model Development came next. We trained four models for each of the five taste descriptors, giving 20 fitted models in total:
 
-1. Baseline. A model that always predicts the majority class, which is "not reported". Its ROC-AUC is 0.500 by definition. It is included so that every other result has an honest floor to be compared against.
+1. Baseline. Always predicts the majority class, which is "not reported". Its ROC-AUC is 0.500 by definition. We include it so every other result has an honest floor to sit against.
 
-2. Logistic Regression. A linear model with L2 regularization at C = 0.3. It is simple, fast, and hard to overfit with only ten predictors.
+2. Logistic Regression. A linear model with L2 regularization at C = 0.3. Simple, fast, and hard to overfit with only ten predictors.
 
-3. Random Forest. An ensemble of 300 decision trees with a maximum depth of 6 and a minimum of 20 samples per leaf [9]. It can capture interactions between variables that a linear model cannot.
+3. Random Forest. An ensemble of 300 decision trees with a maximum depth of 6 and a minimum of 20 samples per leaf [9]. It can pick up interactions between variables that a linear model cannot.
 
-4. Gradient Boosting. A histogram-based gradient boosting classifier with 150 iterations, a maximum depth of 3, and a learning rate of 0.05. It is the strongest of the three learners, so if it also fails on a descriptor, the limit is in the data and not in the model.
+4. Gradient Boosting. A histogram-based gradient boosting classifier with 150 iterations, a maximum depth of 3, and a learning rate of 0.05. It is the strongest of the three learners, so if it also fails on a descriptor, the limit lies in the data and not in the model.
 
-All models were implemented using the scikit-learn library [10]. All three real models used balanced class weights. This makes the training process treat the minority class as equally important as the majority class without duplicating or deleting any tastings. This approach was chosen over SMOTE and other oversampling methods because generating synthetic coffee measurements that were never actually brewed is difficult to justify in a physical experiment.
+We implemented everything with the scikit-learn library [10]. All three real models used balanced class weights, which makes training treat the minority class as equally important as the majority without duplicating or deleting any tastings. We preferred this to SMOTE and other oversampling methods, since generating synthetic coffee measurements for cups that were never brewed is hard to justify in a physical experiment.
 
-In Model Evaluation, a confusion matrix was built for each model on the held-out test set at a decision threshold of 0.5. Precision, Recall, F1-score, accuracy, and balanced accuracy were computed from that matrix, and ROC-AUC was computed from the predicted probabilities.
+For Model Evaluation we built a confusion matrix for each model on the held-out test set at a decision threshold of 0.5, then computed Precision, Recall, F1-score, accuracy, and balanced accuracy from that matrix, with ROC-AUC computed from the predicted probabilities.
 
-ROC-AUC was used as the main metric for comparing models. It does not depend on the choice of threshold, and its no-skill value is 0.500 regardless of how imbalanced the classes are, which makes the five descriptors directly comparable to each other. Accuracy is reported next to the no-information rate, which is the accuracy of always predicting the majority class, because accuracy alone is misleading when prevalence is between 16 and 34 percent.
+ROC-AUC serves as our main comparison metric. It does not depend on the choice of threshold, and its no-skill value stays at 0.500 no matter how imbalanced the classes are, which makes the five descriptors directly comparable. We report accuracy next to the no-information rate, which is the accuracy of always predicting the majority class, because accuracy on its own misleads when prevalence sits between 16 and 34 percent.
 
-Two evaluation schemes were used. The main one is the single grouped 80:20 split described in Section VI-E, which is simple to describe and to reproduce. As a robustness check, repeated grouped cross-validation was also run over all 27 brew conditions, using 9 folds repeated 5 times with the brew condition as the grouping key, so that every condition is held out at some point. Results from both are reported in Section VIII.
+We ran two evaluation schemes. The main one is the single grouped 80:20 split described in Section VI-E, which is simple to describe and to reproduce. As a robustness check we also ran repeated grouped cross-validation over all 27 brew conditions, using 9 folds repeated 5 times with the brew condition as the grouping key, so every condition gets held out at some point. Section VIII reports both.
 
-This was followed by Feature Importance Analysis using SHAP. SHAP was chosen over the impurity-based and permutation importance methods more commonly used with tree models. Impurity-based importance is biased towards variables with many distinct values, and permutation importance becomes unreliable when predictors are correlated, which is the case here, as shown in Section V-D. SHAP is based on Shapley values from cooperative game theory [6]. If the features are treated as players working together to produce a prediction, Shapley values answer how much credit each player deserves. SHAP applies this idea to a fitted machine learning model [7], and the tree-based version used here computes the values exactly. The mean of the absolute SHAP values across the test set gives a ranking of how much each measurement influences the prediction.
+Feature Importance Analysis came next, using SHAP. Shapley values come from cooperative game theory [6]. Treat the features as players working together to produce a prediction, and Shapley values answer how much credit each player deserves. Lundberg and Lee applied that idea to fitted machine learning models [7], and the tree-based version we use computes the values exactly. Averaging the absolute SHAP values across the test set ranks how much each measurement influences the prediction.
 
-Lastly, the Best Model Selection stage compared model performance across the evaluation metrics to decide which model was most appropriate for each descriptor.
+We chose SHAP over the impurity-based and permutation importance methods more commonly paired with tree models. Impurity-based importance leans towards variables with many distinct values, and permutation importance turns unreliable when predictors are correlated, which is the case here, as Section V-D showed.
 
-An additional analysis was also performed. The 3,186 individual tastings were aggregated up to their 162 physical brews, and ridge regression was used to predict the percentage of consumers who reported each descriptor for each brew. Validation used leave-one-condition-out, where all six batches of one brew condition are held out, the model is trained on the remaining 26 conditions, and the held-out condition is predicted. This is repeated for all 27 conditions.
+Best Model Selection closed the workflow, comparing performance across the evaluation metrics to decide which model suited each descriptor.
+
+We also ran one additional analysis. Aggregating the 3,186 individual tastings up to their 162 physical brews, we used ridge regression to predict the percentage of consumers who reported each descriptor for each brew. Validation was leave-one-condition-out: hold out all six batches of one brew condition, train on the remaining 26, predict the held-out one, and repeat for all 27.
 ```
 
 ---
@@ -313,11 +313,11 @@ A. Model Performance
 | Baseline (majority class) | 0.000 | 0.000 | 0.000 | 0.500 |
 
 ```
-Gradient Boosting performed best on sourness with the highest ROC-AUC (0.651), just ahead of Random Forest (0.649) and Logistic Regression (0.641). All three models achieved the same Precision, Recall, and F1-score.
+Gradient Boosting came out on top for sourness with an ROC-AUC of 0.651, just ahead of Random Forest at 0.649 and Logistic Regression at 0.641. All three landed on identical Precision, Recall, and F1-score.
 
-The identical confusion-matrix metrics are not an error. Every consumer who tasted a given brew is described by the same ten measurements, so a model necessarily outputs one probability for that entire brew. The test set contains only six brew conditions, so there is only a small number of possible confusion matrices. All three models flagged the same four of the six test conditions as sour. This is why ROC-AUC, which uses the predicted probabilities rather than the hard predictions, is the metric that separates the models here.
+Those identical numbers are not a mistake. Every consumer who tasted a given brew is described by the same ten measurements, so a model necessarily outputs one probability for that whole brew. Our test set holds only six brew conditions, which leaves a small number of possible confusion matrices, and all three models flagged the same four of the six as sour. ROC-AUC uses the predicted probabilities rather than the hard predictions, which is why it is the metric that separates them.
 
-Recall of 0.816 means the models correctly identified 191 of the 234 test tastings that were actually described as sour, an 82 percent detection rate. Precision of 0.405 means that out of every 100 cups the models flagged as sour, about 41 were actually described that way by the consumer. The models are sensitive but they over-flag.
+Recall of 0.816 means the models caught 191 of the 234 test tastings that consumers actually called sour, a detection rate of 82 percent. Precision of 0.405 means that out of every 100 cups the models flagged as sour, about 41 were described that way by the person drinking them. Sensitive models, in other words, that over-flag.
 ```
 
 **Table 4. ROC-AUC Across All Five Taste Descriptors**
@@ -331,11 +331,11 @@ Recall of 0.816 means the models correctly identified 191 of the 234 test tastin
 | Fruit | 15.8% | 0.500 | 0.462 | 0.492 | 0.469 |
 
 ```
-Sourness was the most predictable descriptor at 0.651, followed by bitterness at 0.599. Sweet and citrus were weaker but still above the no-skill line of 0.500.
+Sourness proved the most predictable descriptor at 0.651, with bitterness behind it at 0.599. Sweet and citrus came out weaker but still above the no-skill line of 0.500.
 
-Fruit could not be predicted at all. Every model scored at or below 0.500, which means the models performed no better than random guessing. This result is reported rather than removed from the study. A pipeline that correctly finds no signal where no signal exists is evidence that the pipeline is working, and the correlation analysis in Section V-D already showed that fruit has almost no relationship with any measurement.
+Fruit could not be predicted at all. Every model scored at or below 0.500, meaning none beat random guessing. We report the failure rather than dropping the descriptor from the study. A pipeline that correctly finds no signal where none exists is evidence the pipeline works, and our correlation analysis in Section V-D had already shown fruit relating to almost nothing.
 
-Across all five descriptors, the three models finish within about 0.03 ROC-AUC of each other. A linear model, a bagged ensemble, and a boosted ensemble all landing in the same place suggests the limiting factor is the amount of information in the ten measurements, not the flexibility of the model.
+Across all five descriptors the three models finish within about 0.03 ROC-AUC of each other. When a linear model, a bagged ensemble, and a boosted ensemble all land in the same place, the limiting factor is likely the amount of information in the ten measurements rather than the flexibility of the model.
 ```
 
 **Table 5. Confusion Matrix Results, Logistic Regression**
@@ -349,23 +349,23 @@ Across all five descriptors, the three models finish within about 0.03 ROC-AUC o
 | Citrus | 381 | 207 | 71 | 49 | 0.607 | 0.831 | 0.528 |
 
 ```
-Accuracy is below the no-information rate for every descriptor. This looks alarming but it is the expected behavior of a class-weighted model on imbalanced data. Because negative cases outnumber positive cases, a model that actively tries to catch the minority class gives up many true negatives in order to gain a few true positives, and accuracy counts both equally. The accuracy-maximizing model for fruit is the constant prediction "not fruit", which scores 0.821 and detects nothing.
+Accuracy sits below the no-information rate for every descriptor. That looks alarming until you consider what a class-weighted model does on imbalanced data. Negative cases outnumber positive ones, so a model that actively chases the minority gives up many true negatives to gain a few true positives, and accuracy counts both equally. For fruit, the accuracy-maximizing model is the constant prediction "not fruit", which scores 0.821 and detects nothing at all.
 
-Balanced accuracy, which averages the recall on both classes, gives the same ranking as ROC-AUC. Sour is highest at 0.612 and fruit is the only descriptor below 0.500.
+Balanced accuracy averages the recall on both classes and gives the same ranking as ROC-AUC. Sour leads at 0.612, and fruit is the only descriptor to fall below 0.500.
 ```
 
 **Figure 6. ROC Curves of the Classification Models**
 *(insert `simple/figures/fig4_roc.png`)*
 
 ```
-Figure 6 shows the ROC curves for all five descriptors. The sour curve sits highest and stays above the diagonal chance line across the whole range of thresholds. The fruit curve sits on or below the diagonal, which is the visual form of the same finding reported in Table 4.
+Figure 6 shows the ROC curves for all five descriptors. Sour sits highest and stays above the diagonal chance line across the whole range of thresholds. Fruit sits on or below that diagonal, which is what the numbers in Table 4 look like when drawn.
 ```
 
 **Figure 7. Confusion Matrices of the Evaluated Models**
 *(insert `simple/figures/fig3_confusion.png`)*
 
 ```
-Figure 7 shows the confusion matrices for all five descriptors on the held-out test set. The sour matrix shows a model that catches most of the true positives at the cost of many false positives. The fruit matrix shows a model that catches almost nothing, with only 34 of 127 positive cases detected while raising 176 false alarms.
+Figure 7 gives the confusion matrices for all five descriptors on the held-out test set. Sour shows a model catching most of the true positives at the price of many false positives. Fruit shows a model catching almost nothing, with 34 of 127 positive cases detected against 176 false alarms.
 ```
 
 ```
@@ -383,11 +383,11 @@ B. Cross-Validation Check
 | Fruit | 0.488 +/- 0.006 | 0.502 +/- 0.003 | 0.497 +/- 0.007 |
 
 ```
-A single 80:20 split leaves only six brew conditions in the test set, so the results in Table 4 could depend on which six conditions happened to be held out. To check this, repeated grouped cross-validation was run over all 27 conditions, with 9 folds repeated 5 times and the brew condition used as the grouping key.
+A single 80:20 split leaves only six brew conditions in the test set, so the numbers in Table 4 might depend on which six happened to be drawn. We checked by running repeated grouped cross-validation over all 27 conditions, with 9 folds repeated 5 times and the brew condition as the grouping key.
 
-Table 8 shows the results. Comparing each model against its own held-out score in Table 4, the two estimates differ by no more than 0.033 ROC-AUC, and the standard deviations across repeats are all below 0.01. The ranking of the descriptors is also unchanged: sour is highest, bitter second, sweet and citrus close behind, and fruit at chance.
+Table 8 gives the result. Comparing each model against its own held-out score in Table 4, the two estimates differ by no more than 0.033 ROC-AUC, and every standard deviation across repeats falls below 0.01. Descriptor ranking holds too: sour highest, bitter second, sweet and citrus close behind, fruit at chance.
 
-This confirms that the conclusions do not depend on the particular split that was drawn. It does not remove the underlying limitation, which is that only 27 brew conditions exist in the entire experiment.
+So the conclusions do not hinge on the particular split we drew. That does not make the underlying limitation go away, which is that the entire experiment contains only 27 brew conditions.
 ```
 
 ```
@@ -408,15 +408,15 @@ C. Feature Importance
 | Fruit | 0.020 | 0.025 | 0.010 | 0.028 |
 
 ```
-Figure 8 and Table 6 show the SHAP importance values for the Random Forest models on the held-out brews. The ten measurements were grouped into four families so the results can be read at a glance.
+Figure 8 and Table 6 give the SHAP importance values for the Random Forest models on the held-out brews. We grouped the ten measurements into four families so the pattern can be read at a glance.
 
-Total dissolved solids was the single most influential measurement for sour, bitter, and sweet. Titratable acidity was second for sour and for bitter. This agrees with the correlation analysis in Section V-D and with the sensory literature, which reports that titratable acidity tracks perceived sourness more closely than pH does [5].
+Total dissolved solids came out as the single most influential measurement for sour, bitter, and sweet, with titratable acidity second for sour and bitter. That agrees with our correlation analysis in Section V-D and with what Batali and colleagues reported about titratable acidity tracking perceived sourness more closely than pH [5].
 
-The temperature family ranked last for sour, sweet, and citrus, and third for bitter. This supports the earlier finding of Batali et al. [3] using a completely different method. Their conclusion came from analysis of variance on group means, while this result comes from asking a trained model, with all ten variables competing at the same time, which ones it actually relies on. Two different methods reaching the same answer strengthens the conclusion.
+Temperature ranked last for sour, sweet, and citrus, and third for bitter. Batali's group reached the same conclusion by analysis of variance on group means [3]. We reached it by asking a trained model, with all ten variables competing at once, which ones it actually relies on. Two methods that share nothing but the dataset arriving at the same answer is worth more than either alone.
 
-The scope of this finding should be stated clearly. It does not mean brew temperature is unimportant in general. It means that within the range of 87 to 93 degrees Celsius, and with strength and extraction held constant, temperature adds very little predictive information about these five descriptors.
+The scope of that finding needs stating plainly. It does not mean brew temperature is unimportant in general. It means that within 87 to 93 degrees Celsius, and with strength and extraction held constant, temperature adds very little predictive information about these five descriptors.
 
-Fruit is the exception, with temperature ranking first. This should not be read as a finding. SHAP explains how a model behaves, not how the world works, and it will still distribute importance among the features even when the model has learned nothing. Because the fruit classifier performs at chance level, its SHAP explanation is describing noise. This is a useful reminder that a model must first demonstrate predictive skill before its explanation means anything.
+Fruit is the exception, with temperature ranking first, and we would not read that as a finding. SHAP explains how a model behaves, not how the world works, and it still distributes importance across features when the model has learned nothing. Our fruit classifier performs at chance, so its SHAP explanation is describing noise. A model has to demonstrate predictive skill before its explanation means anything.
 ```
 
 ```
@@ -437,11 +437,11 @@ D. Predicting the Percentage of Consumers
 *(insert `simple/figures/fig6_rate.png`)*
 
 ```
-A cafe does not need to know whether one specific customer will call a cup sour. It needs to know what fraction of customers will. For this reason the 3,186 individual tastings were aggregated to their 162 physical brews, and the percentage of consumers reporting each descriptor was predicted using ridge regression with leave-one-condition-out validation.
+A cafe does not need to know whether one specific customer will call a cup sour. It needs to know what fraction will. So we aggregated the 3,186 individual tastings to their 162 physical brews and predicted the percentage of consumers reporting each descriptor, using ridge regression with leave-one-condition-out validation.
 
-Sourness was predicted with an R-squared of 0.41 and a mean absolute error of 9.1 percentage points. In practical terms, if the model predicts that 40 percent of drinkers will call a cup sour, the true value is usually somewhere between about 31 and 49 percent. This is a moderate predictor. It is good enough to rank candidate recipes by expected sourness, and not good enough to quote an exact percentage.
+Sourness came out at an R-squared of 0.41 with a mean absolute error of 9.1 percentage points. Put practically, if the model says 40 percent of drinkers will call a cup sour, the true figure usually falls somewhere between about 31 and 49 percent. Good enough to rank candidate recipes by expected sourness. Not good enough to quote an exact percentage.
 
-Fruit again produced a negative R-squared, meaning the model performed worse than simply predicting the average for every brew. This is consistent with every other result for that descriptor.
+Fruit again produced a negative R-squared, meaning the model did worse than simply predicting the average for every brew. That matches every other fruit result in this study.
 ```
 
 ---
@@ -451,25 +451,25 @@ Fruit again produced a negative R-squared, meaning the model performed worse tha
 ```
 IX. CONCLUSION
 
-This study aimed to build and test machine learning classification models for predicting five consumer-perceived taste descriptors of drip-brewed black coffee using ten physical and chemical measurements from the UC Davis Coffee Center dataset.
+We set out to build and test machine learning classification models for predicting five consumer-perceived taste descriptors of drip-brewed black coffee using ten physical and chemical measurements from the UC Davis Coffee Center dataset.
 
-Gradient Boosting had the highest ROC-AUC on sourness (0.651), followed closely by Random Forest (0.649) and Logistic Regression (0.641). Random Forest had the highest ROC-AUC on bitterness (0.599), while Gradient Boosting was best on sweet (0.578) and citrus (0.560). The three models were separated by no more than 0.03 ROC-AUC on any descriptor, which suggests that the amount of information in the measurements, and not the choice of model, is what limits performance.
+Gradient Boosting took the highest ROC-AUC on sourness at 0.651, followed closely by Random Forest at 0.649 and Logistic Regression at 0.641. Random Forest led on bitterness at 0.599, while Gradient Boosting led on sweet at 0.578 and citrus at 0.560. No more than 0.03 ROC-AUC separated the three models on any descriptor, which suggests the amount of information in the measurements limits performance rather than the choice of model.
 
-Fruit could not be predicted by any model, with every ROC-AUC at or below the no-skill value of 0.500. This negative result is consistent across the correlation analysis, the confusion matrices, and the batch-level regression.
+Fruit resisted every model, with each ROC-AUC landing at or below the no-skill value of 0.500. That negative result held across the correlation analysis, the confusion matrices, and the batch-level regression alike.
 
-Accuracy was below the no-information rate for all five descriptors. This is the expected result of using class-weighted models on imbalanced data, where catching minority cases costs a larger number of true negatives. Balanced accuracy and ROC-AUC give a more meaningful picture of performance here.
+Accuracy fell below the no-information rate for all five descriptors, which is what class-weighted models do on imbalanced data, where catching minority cases costs a larger number of true negatives. Balanced accuracy and ROC-AUC give a more meaningful picture here.
 
-The SHAP analysis found that total dissolved solids and percent extraction were the most important measurements for sour, bitter, and sweet, that titratable acidity contributed meaningfully, and that brew temperature contributed the least. This supports the earlier analysis-of-variance finding of Batali et al. [3] using a predictive method instead of an inferential one.
+Our SHAP analysis put total dissolved solids and percent extraction at the top for sour, bitter, and sweet, with titratable acidity contributing and brew temperature contributing least. Batali and colleagues reached that same conclusion by analysis of variance [3]; we reached it predictively.
 
-When the tastings were aggregated to the level of a physical brew, the percentage of consumers reporting sourness was predicted with an R-squared of 0.41 and a mean error of 9.1 percentage points. This aggregated form is the more useful output for a coffee business, since it answers what fraction of customers will perceive a given flavor rather than what one individual will say.
+Aggregating the tastings to the level of a physical brew, the percentage of consumers reporting sourness came out at an R-squared of 0.41 with a mean error of 9.1 percentage points. That aggregated form is the more useful output for a coffee business, since it answers what fraction of customers will perceive a given flavor rather than what one individual will say.
 
-These results show that machine learning can use routine brewing measurements to support early screening of coffee recipes. The model could be used as a decision-support tool in a roastery or cafe quality-control workflow, where the brewer logs measurements that many already take and the system returns expected consumer response rates, allowing recipes to be ranked before a sensory panel is called in.
+Taken together, these results suggest machine learning can use routine brewing measurements to support early screening of coffee recipes. Such a model would sit as a decision-support tool in a roastery or cafe quality-control workflow, where the brewer logs measurements many already take and the system returns expected consumer response rates, letting recipes be ranked before a sensory panel is called in.
 
-A further point explains why the ROC-AUC values are modest in absolute terms. The ten predictors describe the cup, but they say nothing about the person drinking it. Two consumers given the identical cup often disagree, and no model built only from brew measurements can predict that disagreement. To estimate how large this effect is, the observed spread in sourness rates across brew conditions was compared with the spread expected from sampling alone, since each condition was rated by a limited number of consumers. After removing that sampling noise, the remaining real spread implies that a model with perfect knowledge of every brew's true sourness rate would still reach an ROC-AUC of only about 0.64. The observed 0.651 is therefore close to what is achievable from brew chemistry alone. The same calculation gives roughly 0.61 for bitter, 0.57 for sweet, and 0.59 for citrus. For fruit the estimate is 0.53 and a permutation test could not distinguish the spread from random variation (p = 0.27), which is consistent with every other fruit result in this study.
+One further point explains why the ROC-AUC values stay modest in absolute terms. Our ten predictors describe the cup, but they say nothing about the person drinking it. Two consumers handed the identical cup often disagree, and no model built only from brew measurements can predict that disagreement. To gauge how large the effect is, we compared the observed spread in sourness rates across brew conditions with the spread expected from sampling alone, since only a limited number of consumers rated each condition. Removing that sampling noise leaves a real spread implying that a model with perfect knowledge of every brew's true sourness rate would still reach an ROC-AUC of only about 0.64. Our observed 0.651 sits close to what brew chemistry alone allows. The same calculation gives roughly 0.61 for bitter, 0.57 for sweet, and 0.59 for citrus. For fruit it gives 0.53, and a permutation test could not distinguish the spread from random variation (p = 0.27), which matches every other fruit result here.
 
-The study has several limitations. The experiment used one medium-roast washed Honduran coffee, one commercial drip brewer, and a mostly college-age Californian consumer panel, so the results should not be assumed to transfer to espresso, to other coffee origins, or to other populations. Only 27 brew conditions exist, so the test set contains six conditions and the estimates carry real uncertainty, although the cross-validation check in Section VIII-B showed the conclusions are stable. The estimate of the achievable ceiling described above depends on the assumption that consumer responses to the same brew are independent, which is reasonable here because each consumer tasted each cup once.
+Several limitations apply. The experiment used one medium-roast washed Honduran coffee, one commercial drip brewer, and a mostly college-age Californian consumer panel, so none of this should be assumed to transfer to espresso, to other coffee origins, or to other populations. Only 27 brew conditions exist, leaving six in the test set and real uncertainty in the estimates, though our cross-validation check in Section VIII-B showed the conclusions hold up. The ceiling estimate above rests on the assumption that consumer responses to the same brew are independent, which is reasonable here because each consumer tasted each cup once.
 
-Further research could include consumer covariates so that predictions can be personalized beyond a population average, extension to other roast levels and coffee origins to test whether the aromatic descriptors become predictable, threshold tuning and hyperparameter optimization, and validation on a separate brewing experiment.
+Further work could add consumer covariates so predictions can be personalized beyond a population average, extend to other roast levels and coffee origins to see whether the aromatic descriptors become predictable, tune decision thresholds and hyperparameters, and validate against a separate brewing experiment.
 ```
 
 ---
@@ -479,9 +479,9 @@ Further research could include consumer covariates so that predictions can be pe
 ```
 X. AI-TOOL USAGE DISCLAIMER
 
-AI tools were used to support the implementation of this study. Claude was used to help write and debug the Python analysis code, to help structure the Jupyter Notebook, and to troubleshoot programming errors such as library and environment issues. AI assistance was also used to review the manuscript for grammar and clarity.
+We used AI tools to support the implementation of this study. Claude helped write and debug the Python analysis code, helped structure the Jupyter Notebook, and helped troubleshoot programming errors such as library and environment issues. We also used AI assistance to review the manuscript for grammar and clarity.
 
-AI tools were not used to generate, alter, or fabricate any data or result. Every number and figure reported in this paper is computed by the accompanying notebook from the public Dryad dataset, and reproduces exactly on a rerun because all random seeds are fixed. The researchers selected the dataset, defined the research questions, made every analytical decision, interpreted all results, and are able to explain and defend any part of this work.
+No AI tool generated, altered, or fabricated any data or result. Every number and figure reported in this paper is computed by the accompanying notebook from the public Dryad dataset, and reproduces exactly on a rerun because all random seeds are fixed. We selected the dataset, defined the research questions, made every analytical decision, interpreted all results, and can explain and defend any part of this work.
 ```
 
 ---
@@ -509,5 +509,5 @@ XI. REFERENCES
 
 [9] Breiman, L. (2001). Random forests. Machine Learning, 45(1), 5-32. https://doi.org/10.1023/A:1010933404324
 
-[10] Pedregosa, F., et al. (2011). Scikit-learn: Machine learning in Python. Journal of Machine Learning Research, 12, 2825-2830.
+[10] Pedregosa, F., Varoquaux, G., Gramfort, A., Michel, V., Thirion, B., Grisel, O., Blondel, M., Prettenhofer, P., Weiss, R., Dubourg, V., Vanderplas, J., Passos, A., Cournapeau, D., Brucher, M., Perrot, M., & Duchesnay, E. (2011). Scikit-learn: Machine learning in Python. Journal of Machine Learning Research, 12, 2825-2830.
 ```
